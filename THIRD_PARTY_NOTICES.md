@@ -560,6 +560,10 @@ FidelityFX SDK 1.1.4, upstream commit `c6efa6bf7f2027b3ec94f28578bb5965eabb9e55`
 
 The package includes unmodified x64 `vcruntime140.dll`, `vcruntime140_1.dll`, and `msvcp140.dll` from the Visual Studio 2022 C++ Redistributables directory for FFmpeg and XeSS. These are Microsoft Distributable Code under the [Visual Studio software terms](https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/); Windows system and GPU driver DLLs are not copied. Veyra itself uses the static MSVC runtime.
 
+## Microsoft Edge WebView2 SDK (GTA 6 map popup, 2026-11-30)
+
+Microsoft.Web.WebView2 1.0.4191.47 (NuGet, through the vcpkg `webview2` port, `x64-windows-static`): `WebView2.h` and `WebView2LoaderStatic.lib`, statically linked into the GTA 6 map popup (`src/ui/MapPopup.cpp`). Copyright (C) Microsoft Corporation; BSD-3-Clause, the license in the NuGet package's `LICENSE.txt` (installed as `share/webview2/copyright`). No WebView2 DLL is shipped; the page runs in the Microsoft Edge WebView2 Runtime already on the system, and without it the map opens in the system browser. The map itself is Map Genie's live web page, loaded at runtime; Veyra copies no map tiles, markers or other site content. The dock's `map` icon in `qml/Veyra/IconData.js` is Veyra's own path, not Lucide.
+
 ## Lucide UI icons
 
 Source: https://github.com/lucide-icons/lucide/tree/a537cb6eb323b885f4c60baf3cec1a995982d167

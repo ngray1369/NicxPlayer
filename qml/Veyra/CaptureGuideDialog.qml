@@ -8,9 +8,11 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
-    width: Math.min(760, Math.max(1, parent ? parent.width - 32 : 640))
+    // nicx: width a side-docked map covers on the right; centred on the rest.
+    property int mapInset: 0
+    width: Math.min(760, Math.max(1, parent ? parent.width - mapInset - 32 : 640))
     height: Math.min(680, Math.max(1, parent ? parent.height - 32 : 480))
-    x: parent ? Math.round((parent.width - width) / 2) : 0
+    x: parent ? Math.round((parent.width - mapInset - width) / 2) : 0
     y: parent ? Math.round((parent.height - height) / 2) : 0
     padding: 18
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -29,24 +31,41 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 12
+        // nicx: the same header as the other dialogs (title, a line under it, ✕).
+        // The article is the Veyra author's, written in their voice; the line says so.
         RowLayout {
             Layout.fillWidth: true
-            Text {
+            spacing: 12
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: qsTr("采集格式与补帧指南")
-                color: Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.fsH2
-                font.bold: true
-                wrapMode: Text.Wrap
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("采集格式与补帧指南")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsH2
+                    font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                    wrapMode: Text.Wrap
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Veyra 作者撰写，以下的「我」指 Veyra 的开发者")
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                    wrapMode: Text.Wrap
+                }
             }
             VButton {
                 objectName: "capture-guide-close"
-                text: qsTr("关闭")
-                ghost: true
+                Layout.alignment: Qt.AlignTop
+                icon: true; iconName: "x"; ghost: true
+                tip: qsTr("关闭")
                 onClicked: guide.close()
             }
         }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.stroke }
 
         Flickable {
             id: reader

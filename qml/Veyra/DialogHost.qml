@@ -14,6 +14,8 @@ Item {
     property bool onboardingActive: false
     readonly property alias captureSettings: captureDialog
     readonly property bool captureGuideOpen: captureGuide.visible
+    // nicx Home: the guide opens on its own, without the capture dialog behind it.
+    function openCaptureGuide() { captureGuide.open() }
     onDialogChanged: {
         if (dialog !== "capture") {
             legacyCapturePicker.close()
@@ -21,7 +23,19 @@ Item {
         }
     }
 
+    // Capture-only build: dialogs of removed features never open, whatever asks.
+    function allowed(key) {
+        switch (key) {
+        case "network": return Theme.featureFiles
+        case "ps5": case "moonlight": case "xbox": return Theme.featureStreaming
+        case "screen": return Theme.featureScreen
+        case "subtitle": case "translation": return Theme.featureSubtitles
+        default: return true
+        }
+    }
     function open(key) {
+        if (!allowed(key)) { veyra.logUi("ui-dialog", "blocked " + key + " (removed in this build)"); return }
+        if (key === "guide") { openCaptureGuide(); return }   // its own window, not a host dialog
         if (key === "save") saveDialog.resetForOpen()
         if (key === "manage") {
             manageDialog.mode = veyra.nodeMode === 1 ? "node" : "list"
@@ -38,10 +52,11 @@ Item {
     signal startScreen()
     signal startScreenCrop()
 
-    CaptureGuideDialog { id: captureGuide }
+    CaptureGuideDialog { id: captureGuide; mapInset: host.anchors.rightMargin }
 
     CaptureLegacyPicker {
         id: legacyCapturePicker
+        mapInset: host.anchors.rightMargin
         formats: visible ? veyra.captureFormats : []
         selectedKey: veyra.captureFormatKey
         onSelected: key => { if (!veyra.captureQueryBusy) veyra.captureFormatKey = key }

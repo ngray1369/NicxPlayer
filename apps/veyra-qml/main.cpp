@@ -71,6 +71,8 @@
 #include "../../src/ui/WinCaptionReader.h"
 #include "../../src/ui/AsrWorker.h"
 #include "veyra/ui/StartupMusic.h"
+#include "veyra/ui/MapPopup.h"
+#include "veyra/ui/CaptureOnly.h"
 #include "veyra/ui/ThumbnailProvider.h"
 #include "veyra/ui/UiLanguage.h"
 #include "veyra/ui/UpdateChecker.h"
@@ -644,7 +646,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         ui::i18n::apply(QStringLiteral("zh-CN"));
         const UINT flags = notice == instance::Notice::ConfirmEnd
             ? MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING : MB_OK | MB_ICONINFORMATION;
-        return MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(message.utf16()), L"Veyra", flags) == IDYES;
+        return MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(message.utf16()), L"nicx", flags) == IDYES;
     };
     wchar_t logOverride[32768]{};
     const auto overrideLength = GetEnvironmentVariableW(L"VEYRA_LOG_FILE", logOverride, 32768);
@@ -886,7 +888,8 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     ui::PlaybackServer playbackServer([&bridge](const QString& url){
         bridge.bringToFront();bridge.openNetworkAddress(url);
     });
-    if (!updateProbe) playbackServer.listen(18765);
+    // Capture-only build: no browser playback, so no local port is opened.
+    if (!updateProbe && ui::capture_only::kFiles) playbackServer.listen(18765);
 
     // Qt reports QML failures through its own message handler. Routing them to
     // the log is the difference between "it did not load" and why.
@@ -930,14 +933,18 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
 
     // The 日落 startup music (StartupMusic.h): the user's file next to the program, if any.
     // Declared before the engine, so it outlives every QML reference to it.
-    ui::StartupMusic startupMusic(updateProbe ? QString{} :
+    // Capture-only build: no startup music (an empty path leaves it unavailable).
+    ui::StartupMusic startupMusic(updateProbe || !ui::capture_only::kStartupMusic ? QString{} :
         QCoreApplication::applicationDirPath() + QStringLiteral("/media/startup-music.mp3"));
     QObject::connect(&bridge, &ui::QmlPlayerBridge::mediaOpenRequested, &startupMusic, &ui::StartupMusic::pause);
     QObject::connect(&bridge, &ui::QmlPlayerBridge::preferencesChanged, &startupMusic, [&] {
         if (bridge.preferences().value(QStringLiteral("introMusic")).isValid()
             && !bridge.preferences().value(QStringLiteral("introMusic")).toBool()) startupMusic.pause();
     });
+    // GTA 6 map popup (M key / dock button). Before the engine, so it outlives QML.
+    ui::MapPopup mapPopup(dataDirectory);
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("vyMap"), &mapPopup);
     engine.rootContext()->setContextProperty(QStringLiteral("vySoftwareUi"), softwareUi);
     auto* thumbnails = new ui::ThumbnailProvider;
     engine.addImageProvider(QStringLiteral("veyra-thumb"), thumbnails);
@@ -983,6 +990,8 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     QSize testSize;
     // --exit-after: see the switch table. 0 means "run until closed".
     int exitAfterMs = updateProbe ? 350 : 0;
+    QString uiSnapshotPath;   // --ui-snapshot <png>: saved 2.5 s after start
+    QString mapTestMode;      // --map-test <normal|overlay|side|toggle|pagekey>: open the map popup 1.5 s after start
     for (int i = 1; i < args.size(); ++i) {
         const QString& a = args.at(i);
         const bool hasValue = i + 1 < args.size();
@@ -992,6 +1001,10 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
             bridge.setInitialPage(args.at(++i));
         } else if (a == QLatin1String("--tab") && hasValue) {
             testOptions.insert(QStringLiteral("tab"), args.at(++i));
+        } else if (a == QLatin1String("--toast") && hasValue) {   // test-only: show this notice at start
+            testOptions.insert(QStringLiteral("toast"), args.at(++i));
+        } else if (a == QLatin1String("--section") && hasValue) {   // test-only: a Settings section
+            testOptions.insert(QStringLiteral("section"), args.at(++i));
         } else if (a == QLatin1String("--dialog") && hasValue) {
             testOptions.insert(QStringLiteral("dialog"), args.at(++i));
         } else if (a == QLatin1String("--menu") && hasValue) {
@@ -1020,6 +1033,11 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
             testOptions.insert(QStringLiteral("motionProbe"), args.at(++i));
         } else if (a == QLatin1String("--exit-after") && hasValue) {
             exitAfterMs = args.at(++i).toInt();
+        } else if (a == QLatin1String("--map-test") && hasValue) {   // test-only
+            mapTestMode = args.at(++i);
+        } else if (a == QLatin1String("--ui-snapshot") && hasValue) {
+            // Review runs: save the QML scene (not the native video) as a PNG.
+            uiSnapshotPath = args.at(++i);
         } else if (a == QLatin1String("--video-probe") && hasValue) {
             const QString mode = args.at(++i);
             if (mode == QLatin1String("hidden")) g_videoProbe = VideoProbeMode::Hidden;
@@ -1111,6 +1129,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         return 1;
     }
     if (testSize.isValid()) window->resize(testSize);
+    mapPopup.setOwner(window);
 
     // Fullscreen must own the whole monitor. Without telling the shell, the taskbar
     // stayed above the fullscreen picture on some systems (field report with the
@@ -1162,6 +1181,24 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         veyra::Logger::instance().flush();
         QCoreApplication::quit();
     }, Qt::DirectConnection);
+    if (!mapTestMode.isEmpty()) {
+        // "toggle": open normal, then switch to overlay while open, as the header button does.
+        QTimer::singleShot(1500, window, [&mapPopup, mapTestMode] {
+            mapPopup.setMode(mapTestMode == QLatin1String("overlay") ? ui::MapPopup::Overlay
+                             : mapTestMode == QLatin1String("side") ? ui::MapPopup::Side : ui::MapPopup::Window);
+            mapPopup.show();
+        });
+        if (mapTestMode == QLatin1String("pagekey"))
+            QTimer::singleShot(8000, window, [&mapPopup] { mapPopup.testPageKey(); });
+        if (mapTestMode == QLatin1String("toggle"))
+            QTimer::singleShot(5000, window, [&mapPopup] { mapPopup.setOverlay(true); });
+    }
+    if (!uiSnapshotPath.isEmpty()) {
+        QTimer::singleShot(2500, window, [window, uiSnapshotPath] {
+            const bool saved = window->grabWindow().save(uiSnapshotPath);
+            veyra::log::info("qml", std::string("ui snapshot ") + (saved ? "saved " : "failed ") + uiSnapshotPath.toStdString());
+        });
+    }
     if (exitAfterMs > 0) {
         // Self-terminating test run: the same teardown path as a user closing the
         // window, so the log a harness reads is complete either way.
@@ -1367,8 +1404,9 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     startupOpen.setSingleShot(true);
     if (!updateProbe) {
         QObject::connect(&startupOpen, &QTimer::timeout, &bridge, [&] {
-            if (!protocolUrl.isEmpty()) bridge.openNetworkAddress(protocolUrl);
-            else if (!openPath.isEmpty()) bridge.openPath(openPath);
+            // Capture-only build: a file or veyra:// link given at launch is ignored.
+            if (ui::capture_only::kFiles && !protocolUrl.isEmpty()) bridge.openNetworkAddress(protocolUrl);
+            else if (ui::capture_only::kFiles && !openPath.isEmpty()) bridge.openPath(openPath);
             else bridge.autoResumeLastSource(!anotherVeyraLogHolder || explicitDataDirectory);
         });
         startupOpen.start(protocolUrl.isEmpty() ? 600 : 1500);
@@ -1379,7 +1417,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
             const auto hwnd = reinterpret_cast<HWND>(window->winId());
             if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
             if (GetForegroundWindow() != hwnd && !SetForegroundWindow(hwnd)) FlashWindow(hwnd, TRUE);
-            if (target.isEmpty()) return;
+            if (target.isEmpty() || !ui::capture_only::kFiles) return;   // capture-only: just come to the front
             startupOpen.stop();
             if (const auto url = protocolTarget(target); !url.isEmpty()) bridge.openNetworkAddress(url);
             else if (QFileInfo::exists(target) || media::networkMediaInput(target.toStdWString())) bridge.openPath(target);
@@ -1464,6 +1502,6 @@ int main(int argc, char** argv) {
     // Player, QML engine and QApplication have all been destroyed.
     if (QProcess::startDetached(program, arguments)) return 0;
     MessageBoxW(nullptr, L"设置已保存，但自动重启失败。请重新打开软件。\nSettings saved. Automatic restart failed; please reopen Veyra.",
-                L"Veyra", MB_OK | MB_ICONERROR);
+                L"nicx", MB_OK | MB_ICONERROR);
     return 1;
 }

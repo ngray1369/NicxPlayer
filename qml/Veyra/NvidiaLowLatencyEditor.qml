@@ -25,7 +25,7 @@ ColumnLayout {
     }
     Text {
         Layout.fillWidth: true
-        text: root.backend.running ? root.backend.presentationStatus : qsTr("打开视频后生效")
+        text: root.backend.running ? root.backend.presentationStatus : qsTr("开始采集后生效")
         color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11
         wrapMode: Text.WordWrap
     }

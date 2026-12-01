@@ -11,7 +11,7 @@ Rectangle {
     implicitWidth: segRow.implicitWidth + 6
     implicitHeight: 30
     radius: Theme.rCtl
-    color: Qt.rgba(1, 1, 1, 0.05)
+    color: Theme.card
     border.width: 1
     border.color: Theme.stroke
 
@@ -37,7 +37,7 @@ Rectangle {
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
         height: 24
-        radius: 7
+        radius: 6
         color: Theme.card3
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         Behavior on width { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }

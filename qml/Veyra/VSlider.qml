@@ -111,7 +111,7 @@ Item {
         width: Math.max(1, parent.width - (slider.resettable ? 28 : 0))
         height: 4
         radius: 9
-        color: Qt.rgba(1, 1, 1, 0.12)
+        color: Theme.stroke2
         gradient: slider.trackGradient
     }
     // The accent, or the sunset gradient laid along the whole track.

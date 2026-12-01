@@ -8,7 +8,7 @@ Rectangle {
     width: Theme.switchWidth
     height: Theme.switchHeight
     radius: 99
-    color: checked ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
+    color: checked ? Theme.accent : Theme.stroke2
     Behavior on color { ColorAnimation { duration: Theme.d(250) } }
     // The dusk palette's sunset accent: the on track is the gradient, faded in
     // and out with the colour.
@@ -25,9 +25,9 @@ Rectangle {
         width: tap.pressed ? 18 : Theme.switchKnob
         height: Theme.switchKnob
         radius: height / 2
-        color: sw.checked ? Theme.accentInk : "#FFFFFF"
+        color: sw.checked ? "#FFFFFF" : Theme.t2
         anchors.verticalCenter: parent.verticalCenter
-        x: sw.checked ? (parent.width - width - 3) : 3
+        x: sw.checked ? (parent.width - width - 2) : 2
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         Behavior on width { NumberAnimation { duration: Theme.d(200) } }
     }

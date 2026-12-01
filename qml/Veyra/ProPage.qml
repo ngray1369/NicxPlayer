@@ -435,6 +435,15 @@ VPage {
                 }
             }
             VButton {
+                objectName: "pro-meters"
+                iconName: "activity"
+                ghost: !root.metersWanted
+                text: head.compactActions ? "" : qsTr("统计")
+                icon: head.compactActions
+                tip: root.metersWanted ? qsTr("隐藏统计") : qsTr("显示统计")
+                onClicked: veyra.setPreference("proMeters", !root.metersWanted)
+            }
+            VButton {
                 id: screenshotButton
                 objectName: "pro-screenshot"
                 iconName: "camera"
@@ -547,6 +556,7 @@ VPage {
             }
             RowLayout {
                 objectName: "pro-virtual-camera-control"
+                visible: Theme.featureVirtualCamera
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 6
                 VIcon { visible: head.compactActions; name: "video"; size: 14 }
@@ -620,7 +630,9 @@ VPage {
     readonly property real videoColumnWidth: Math.max(1, root.width - root.inspectorWidth - 14 * 2 - 10)
     readonly property real metersHeight: Math.max(172, meter3Content.implicitHeight + 28, stageGrid.implicitHeight + 66)
     readonly property real pictureSpace: root.height - 14 * 2 - head.height - 10 - transport.height
-    readonly property bool showMeters: root.onboardingActive || pictureSpace >= metersHeight + 10 + 80
+    // nicx: the meter cards are opt-in (the 统计 button in the header); a clean page shows the picture.
+    readonly property bool metersWanted: veyra.preferences.proMeters === true
+    readonly property bool showMeters: root.onboardingActive || (metersWanted && pictureSpace >= metersHeight + 10 + 80)
     readonly property real videoCardHeight: Math.max(transport.height + 1,
         pictureSpace + transport.height - (showMeters ? metersHeight + 10 : 0))
     readonly property rect videoViewport: Qt.rect(14, 14 + head.height + 10,
@@ -700,13 +712,60 @@ VPage {
                          veyra.protectionDrawShape.length > 0
                 onActivated: veyra.beginProtectionDraw("")
             }
+            // nicx: with nothing open, an empty state that starts the capture card
+            // (Home's Start: resume the last capture, else the source dialog). While a
+            // source is opening or has failed, the engine's status text shows instead.
+            readonly property bool idleEmpty: !veyra.hasSource && veyra.openingSource !== true && !veyra.failed
+            ColumnLayout {
+                objectName: "pro-empty-state"
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 48, 360)
+                visible: videoArea.idleEmpty
+                spacing: 6
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("未在采集")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsH3
+                    font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                }
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("开始采集后，画面和增强效果会显示在这里。")
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsBody
+                    wrapMode: Text.Wrap
+                }
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 10
+                    spacing: 8
+                    VButton {
+                        objectName: "pro-empty-format"
+                        text: qsTr("格式…")
+                        onClicked: veyra.openCaptureDialog()
+                    }
+                    VButton {
+                        objectName: "pro-empty-start"
+                        text: qsTr("开始采集")
+                        primary: true
+                        onClicked: veyra.lastSource.kind === "capture" ? veyra.resumeLastSource() : veyra.openCaptureDialog()
+                    }
+                }
+            }
             Text {
                 anchors.centerIn: parent
-                visible: !veyra.hasSource
+                width: Math.min(parent.width - 48, implicitWidth)
+                visible: !veyra.hasSource && !videoArea.idleEmpty
                 text: veyra.statusText
                 color: Theme.t3
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsH3
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
             }
         }
 
@@ -714,6 +773,9 @@ VPage {
         Item {
             id: transport
             objectName: "pro-transport"
+            // nicx: nothing to play with no source. Hidden, not removed: its height
+            // still sizes videoArea, so the picture lands in the same place either way.
+            visible: veyra.hasSource || veyra.openingSource === true
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -743,9 +805,25 @@ VPage {
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fsSmall
                 }
+                // Live capture has no timeline: a "Live" marker instead of the seek rail.
+                RowLayout {
+                    objectName: "pro-live-marker"
+                    visible: veyra.isCapture
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Rectangle { width: 7; height: 7; radius: 3.5; color: "#FF4D5E" }
+                    Text {
+                        text: qsTr("直播")
+                        color: Theme.t2
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsSmall
+                    }
+                    Item { Layout.fillWidth: true }
+                }
                 Item {
                     id: proSeekArea
                     objectName: "pro-seek"
+                    visible: !veyra.isCapture
                     Layout.fillWidth: true
                     implicitHeight: 14
                     Rectangle {
@@ -815,7 +893,7 @@ VPage {
                 }
                 Text {
                     text: veyra.durationText
-                    visible: !veyra.liveTimeshift.available
+                    visible: !veyra.liveTimeshift.available && !veyra.isCapture
                     color: Theme.t2
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fsSmall
@@ -1068,7 +1146,11 @@ VPage {
                     columnSpacing: 16
                     rowSpacing: 6
                     flow: GridLayout.TopToBottom
-                    rows: Math.max(1, Math.ceil(veyra.stageTimings.length / columns))
+                    // Only stages that ran are listed ("Not measured" rows for effects
+                    // that are off were most of the card); all of them when none ran.
+                    readonly property int measuredCount: veyra.stageTimings.filter(s => s.measured).length
+                    readonly property bool showAll: measuredCount === 0
+                    rows: Math.max(1, Math.ceil((showAll ? veyra.stageTimings.length : measuredCount) / columns))
                 // The model is the row count, not the list: the list is a new array on
                 // every snapshot, and a list model rebuilt the rows each time, so every
                 // bar restarted from 0 (the 0 / 5.8 / 0 / 5.8 flicker in the field).
@@ -1078,6 +1160,7 @@ VPage {
                         id: stageRow
                         required property int index
                         readonly property var modelData: veyra.stageTimings[index] || ({ label: "", ms: 0, fraction: 0, measured: false, color: "transparent" })
+                        visible: modelData.measured || stageGrid.showAll
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         spacing: 8
@@ -1393,7 +1476,8 @@ VPage {
                 objectName: "pro-processing-order"
                 // The design draws the chain bar on the 画质 tab only.
                 // Leave the controls a usable scroll area in short windows.
-                visible: root.tab === "quality" && insp.height >= 240
+                // nicx: hidden unless 统计 is on, like the meters; the tab shows only the controls.
+                visible: root.tab === "quality" && insp.height >= 240 && (root.metersWanted || root.onboardingActive)
                 radius: 12
                 color: Qt.rgba(1, 1, 1, 0.03)
                 border.width: 1
@@ -1435,7 +1519,9 @@ VPage {
                                 spacing: 2
                                 Text { text: "→"; color: Theme.t3; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
                                 Rectangle {
-                                    width: chipLabel.implicitWidth + 18
+                                    // Long backend names (VFG's quality note) are cut with "…"
+                                    // instead of running out of the panel; the tooltip has it all.
+                                    width: Math.min(chipLabel.implicitWidth + 18, 210)
                                     height: 24
                                     radius: 99
                                     color: Theme.card3
@@ -1445,13 +1531,17 @@ VPage {
                                     Text {
                                         id: chipLabel
                                         anchors.centerIn: parent
+                                        width: Math.min(implicitWidth, parent.width - 18)
                                         text: modelData.label
                                         color: Theme.t1
                                         font.family: Theme.fontUi
                                         font.pixelSize: 12
                                         font.strikeout: !modelData.enabled
+                                        elide: Text.ElideRight
                                     }
-                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    ToolTip.visible: chipHover.hovered && chipLabel.truncated
+                                    ToolTip.text: modelData.label
+                                    HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
                                     TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.locateNode(modelData) }
                                 }
                             }
@@ -1555,7 +1645,7 @@ VPage {
                             readonly property string secondLabel: veyra.srQualityLabel(veyra.dualSrQuality, true)
                                 || veyra.srBackendChoices?.find(o => o.id === veyra.srAlgorithmOf(veyra.dualSrQuality))?.label || ""
                             on: veyra.srEnabled
-                            open: true
+                            open: false   // nicx: closed until asked for; the summary line says what is set
                             onToggled: on => veyra.srEnabled = on
 
                             VRow {
@@ -1652,7 +1742,7 @@ VPage {
                             on: veyra.nrAnyEnabled
                             bypassed: veyra.nrLayers.length > 0 && !veyra.nrAnyEnabled
                             onToggled: on => veyra.setAllNrEnabled(on)
-                            open: true
+                            open: false   // nicx: closed by default, like the other quality cards
                             headerActions: [
                                 VTag { text: qsTr("实验"); kind: "exp" },
                                 Row {
@@ -1828,6 +1918,7 @@ VPage {
                         VAccordion {
                             id: beautyStage
                             objectName: "list-beauty-stage"
+                            visible: Theme.featureBeauty
                             Layout.fillWidth: true
                             glyph: "heart"
                             hue: "#FF8FBF"
@@ -2148,7 +2239,7 @@ VPage {
                     objectName: "pro-inspector-status"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: veyra.statusText
+                    text: videoArea.idleEmpty ? qsTr("未在采集") : veyra.statusText
                     color: Theme.t2
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall

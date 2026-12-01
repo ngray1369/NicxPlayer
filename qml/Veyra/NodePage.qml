@@ -405,7 +405,7 @@ VPage {
                 Text {
                     anchors.centerIn: parent
                     visible: !veyra.hasSource
-                    text: veyra.statusText
+                    text: (veyra.openingSource !== true && !veyra.failed) ? qsTr("未在采集") : veyra.statusText
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsH3

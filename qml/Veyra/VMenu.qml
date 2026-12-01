@@ -171,7 +171,7 @@ Popup {
             id: shadowSrc
             anchors.fill: parent
             anchors.margins: 12
-            radius: 14
+            radius: 10
             color: "black"
             visible: false
         }
@@ -187,7 +187,7 @@ Popup {
         }
         Rectangle {
             anchors.fill: parent
-            radius: 14
+            radius: 10
             color: Theme.popover
             border.width: 1
             border.color: Theme.stroke2
@@ -251,7 +251,7 @@ Popup {
                             // .opt: padding 8px 10px, radius 9, hover rgba(255,255,255,.06).
                             Rectangle {
                                 implicitHeight: optRow.implicitHeight + 16
-                                radius: 9
+                                radius: 6
                                 opacity: row.modelData.disabled ? 0.4 : 1
                                 color: optHover.hovered && !row.modelData.disabled ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
                                 RowLayout {

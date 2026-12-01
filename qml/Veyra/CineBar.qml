@@ -50,10 +50,10 @@ Rectangle {
         onActiveChanged: if (active) bar.requestMove()
     }
     implicitHeight: 92
-    radius: 30
-    color: Theme.shade(22, 22, 26, 0.86)
+    radius: 16
+    color: Qt.rgba(0.039, 0.039, 0.043, 0.9)
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.1)
+    border.color: Theme.stroke2
 
     RowLayout {
         anchors.fill: parent
@@ -123,6 +123,7 @@ Rectangle {
             }
             VButton {
                 objectName: "cine-playlist"
+                visible: Theme.featureFiles
                 icon: true; iconName: "list"; tip: qsTr("播放列表")
                 implicitWidth: 32; implicitHeight: 32
                 onClicked: bar.requestPlaylist()
@@ -155,8 +156,8 @@ Rectangle {
                     implicitHeight: 32
                     Rectangle {
                         anchors.fill: parent
-                        radius: 16
-                        color: cHover.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                        radius: 8
+                        color: cHover.hovered ? Theme.card3 : "transparent"
                     }
                     VIcon {
                         anchors.centerIn: parent
@@ -173,7 +174,7 @@ Rectangle {
 
                 // 载入 (field request 2026-10-02): the home page's sources without leaving 极简.
                 CBtn { objectName: "cine-load"; glyph: "folder"; tip: qsTr("载入片源"); onTapped: loadMenu.openAt(this, "up") }
-                CBtn { glyph: "cc"; onTapped: ccMenu.openAt(this, "up") }
+                CBtn { glyph: "cc"; visible: Theme.featureSubtitles; onTapped: ccMenu.openAt(this, "up") }
                 CBtn { glyph: "back10"; onTapped: veyra.seekBy(-10) }
 
                 // .play: 40px white circle with the play/pause glyph.
@@ -206,6 +207,40 @@ Rectangle {
                     onTapped: audioMenu.openAt(this, "up")
                 }
                 PlaybackRateButton { id: playbackRate; objectName: "cine-playback-rate"; menuBottomLimit: bar.menuBottomLimit }
+
+                // nicx: the capture actions on the Live bar - record, screenshot, the map.
+                Rectangle { implicitWidth: 1; implicitHeight: 18; color: Theme.stroke2; Layout.leftMargin: 2; Layout.rightMargin: 2 }
+                Item {
+                    objectName: "cine-record"
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 8
+                        color: recHover.hovered ? Theme.card3 : "transparent"
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: veyra.recording ? 10 : 12
+                        height: width
+                        radius: veyra.recording ? 2 : width / 2
+                        color: Theme.err
+                    }
+                    HoverHandler { id: recHover; cursorShape: Qt.PointingHandCursor }
+                    ToolTip.visible: recHover.hovered
+                    ToolTip.text: veyra.recording ? qsTr("停止录制") : qsTr("录制")
+                    TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: veyra.toggleRecording("cine") }
+                }
+                CBtn { objectName: "cine-screenshot"; glyph: "camera"; tip: qsTr("截图"); onTapped: veyra.takeScreenshot() }
+                CBtn {
+                    objectName: "cine-map"
+                    glyph: "map"
+                    tip: qsTr("GTA 6 地图（%1 · Map Genie）").arg(veyra.shortcuts.map || qsTr("未设置"))
+                    onTapped: {
+                        if (typeof vyMap !== "undefined" && vyMap) vyMap.toggle()
+                        else Qt.openUrlExternally("https://mapgenie.io/grand-theft-auto-6/maps/leonida")
+                    }
+                }
             }
 
             // .seekrow: mono times either side of the rail.
@@ -553,7 +588,10 @@ Rectangle {
             { label: qsTr("PC 串流"), note: qsTr("Sunshine 主机"), icon: "cast", act: "moonlight" },
             { label: qsTr("Xbox 串流"), note: qsTr("账号登录 · 实验"), icon: "gamepad", act: "xbox" },
             { label: qsTr("屏幕捕获"), note: qsTr("窗口或显示器"), icon: "monitor", act: "screen" }
-        ]
+        ].filter(o => o.act === "capture"
+            || ((o.act === "file" || o.act === "network") && Theme.featureFiles)
+            || (o.act === "screen" && Theme.featureScreen)
+            || ((o.act === "ps5" || o.act === "moonlight" || o.act === "xbox") && Theme.featureStreaming))
         onPicked: (i, o) => {
             switch (o.act) {
             case "file": veyra.openFileDialog(); break

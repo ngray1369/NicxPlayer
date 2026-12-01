@@ -144,6 +144,7 @@ DialogLayer {
         VRow {
             label: qsTr("输出设备")
             hint: veyra.audioOutputStatus
+            hintLines: 0   // live status: never cut
             VSelect {
                 objectName: "audio-device"
                 implicitWidth: 240

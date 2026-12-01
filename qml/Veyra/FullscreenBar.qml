@@ -38,6 +38,8 @@ Window {
     // 24px above the screen edge.
     property bool cinema: false
     property real pillTop: 0
+    // nicx: width a side-docked map takes on the owner's right; the bar centres on the rest.
+    property int mapInset: 0
 
     transientParent: owner
     // Keep the native flags stable: toggling WindowDoesNotAcceptFocus while
@@ -71,7 +73,7 @@ Window {
     // Centred; fullscreen: 24px above the screen's bottom edge (the design's 24px
     // side margin); cinema: .cine-bar top = --pic-h - 46. Kept on the owner's screen.
     x: {
-        const cx = owner.x + Math.round((owner.width - width) / 2)
+        const cx = owner.x + Math.round((owner.width - mapInset - width) / 2)
         const s = owner.screen
         return s ? Math.max(s.virtualX, Math.min(cx, s.virtualX + s.width - width)) : cx
     }

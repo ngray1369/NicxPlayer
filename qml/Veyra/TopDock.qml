@@ -41,11 +41,12 @@ Item {
 
     // --- page definitions (order and tooltips from core.js) ---------------
     readonly property var items: [
-        { id: "min",   icon: "tv", tip: qsTr("极简") },
-        { id: "pro",   icon: "sliders", tip: qsTr("专业模式") },
-        { id: "exp",   icon: "upload", tip: qsTr("导出") },
-        { id: "set",   icon: "settings", tip: qsTr("设置") }
-    ]
+        { id: "home", label: qsTr("首页") },
+        { id: "min", label: qsTr("直播") },
+        { id: "pro", label: qsTr("增强", "page") },
+        { id: "lib", label: qsTr("媒体库") },
+        { id: "set", label: qsTr("设置") }
+    ].filter(item => item.id !== "exp" || Theme.featureExport)
 
     // .dock-zone { height:12px } and .dock-handle { 44x4, top:5 }
     Item {
@@ -92,14 +93,14 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: dockRoot.opened ? 8 : -56
         implicitWidth: content.implicitWidth + 20
-        height: 44
-        radius: height / 2
-        color: Theme.shade(0, 0, 0)
+        height: 40
+        radius: 12
+        color: Qt.rgba(0.039, 0.039, 0.043, 0.92)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.1)
+        border.color: Theme.stroke2
         // Over the picture on the cinema page: cut out of the video window.
         objectName: "videoCover"
-        property real coverRadius: height / 2
+        property real coverRadius: 12
         // .dock { transform: translate(-50%,-120%); transition: transform .55s spring }
         Behavior on anchors.topMargin {
             NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring }
@@ -124,7 +125,7 @@ Item {
             // .dock .logo: 40x30, returns to the empty state.
             // M3: background .2s, :active scale .9 over .4s --spring.
             Item {
-                implicitWidth: 40
+                implicitWidth: 52
                 implicitHeight: 30
                 scale: logoTap.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
@@ -134,11 +135,15 @@ Item {
                     color: logoHover.hovered ? Theme.shade(26, 26, 31) : Theme.shade(26, 26, 31, 0)
                     Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                 }
-                Image {
+                Text {
                     anchors.centerIn: parent
-                    source: Theme.logoImage
-                    sourceSize.width: 26
-                    fillMode: Image.PreserveAspectFit
+                    textFormat: Text.StyledText
+                    text: "nic<font color='" + Theme.accent + "'>x</font>"
+                    color: Theme.t1
+                    font.family: "Segoe UI"
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                    font.letterSpacing: -0.5
                 }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler {
@@ -150,91 +155,33 @@ Item {
             // .dock-sep
             Rectangle { implicitWidth: 1; implicitHeight: 16; color: Qt.rgba(1, 1, 1, 0.14) }
 
-            // .dock-items with the sliding .dock-ind behind the active button.
-            Item {
-                implicitWidth: itemsRow.implicitWidth
-                implicitHeight: 30
-                Rectangle {
-                    id: indicator
-                    width: 32
-                    height: 30
-                    radius: 999
-                    color: Theme.shade(38, 38, 45)
-                    x: {
-                        let idx = 0
-                        for (let i = 0; i < dockRoot.items.length; ++i)
-                            if (dockRoot.items[i].id === dockRoot.currentPage) idx = i
-                        return idx * 34
-                    }
-                    visible: dockRoot.currentPage !== "home"
-                    // .dock-ind { transition: transform .55s var(--spring) }
-                    Behavior on x { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
-                }
-                Row {
-                    id: itemsRow
-                    spacing: 2
-                    Repeater {
-                        model: dockRoot.items
-                        delegate: Item {
-                            id: btn
-                            required property var modelData
-                            width: 32
-                            height: 30
-                            // M4: .dock-btn:active scale .86 over .45s --spring.
-                            scale: btnTap.pressed ? 0.86 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } }
-                            // .dock-btn: color rgba(255,255,255,.45), hover or selected #fff.
-                            VIcon {
-                                anchors.centerIn: parent
-                                name: btn.modelData.icon
-                                strokeWidth: 1.7
-                                color: "#FFFFFF"
-                                opacity: dockRoot.currentPage === btn.modelData.id || tip.on ? 1.0 : 0.45
-                                Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
-                            }
-                            // M5: .tip 38px below, opacity .15s, scale .85 -> 1 over .3s
-                            // --spring from its top centre.
-                            Rectangle {
-                                id: tip
-                                readonly property bool on: btnHover.hovered || dockRoot.forcedTip === btn.modelData.id
-                                // Below the dock it sits over the video: cut out of it.
-                                objectName: "videoCover"
-                                property real coverRadius: 7
-                                x: (btn.width - width) / 2
-                                y: 38
-                                width: tipText.implicitWidth + 16 + 2
-                                height: tipText.implicitHeight + 8 + 2
-                                radius: 7
-                                color: Theme.popover
-                                border.width: 1
-                                border.color: Theme.stroke2
-                                opacity: on ? 1 : 0
-                                visible: opacity > 0
-                                scale: on ? 1 : 0.85
-                                transformOrigin: Item.Top
-                                Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
-                                Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
-                                Text {
-                                    id: tipText
-                                    anchors.centerIn: parent
-                                    text: btn.modelData.tip
-                                    color: "#FFFFFF"
-                                    font.family: Theme.fontUi
-                                    font.pixelSize: 11   // 11.5px; pixelSize is an int (fractional sizes: G3)
-                                }
-                            }
-                            // Export badge: a running export marks the export button
-                            // with the design's pulsing .dot.warn; engine state only.
-                            VDot {
-                                visible: btn.modelData.id === "exp" && veyra.exportRunning
-                                warn: true
-                                x: btn.width - width - 3
-                                y: 3
-                                width: 6; height: 6; radius: 3
-                            }
-                            HoverHandler { id: btnHover; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { id: btnTap; onTapped: dockRoot.requestPage(btn.modelData.id) }
+            // Page buttons as text labels (nicx); the current page is filled.
+            Row {
+                id: itemsRow
+                spacing: 2
+                Repeater {
+                    model: dockRoot.items
+                    delegate: Rectangle {
+                        id: btn
+                        required property var modelData
+                        readonly property bool current: dockRoot.currentPage === modelData.id
+                        width: btnText.implicitWidth + 24
+                        height: 30
+                        radius: 8
+                        color: current ? Theme.card3 : (btnHover.hovered ? Theme.card2 : "transparent")
+                        scale: btnTap.pressed ? 0.96 : 1
+                        Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                        Text {
+                            id: btnText
+                            anchors.centerIn: parent
+                            text: btn.modelData.label
+                            color: btn.current || btnHover.hovered ? Theme.t1 : Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsBody
+                            font.weight: Font.Medium
                         }
+                        HoverHandler { id: btnHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { id: btnTap; onTapped: dockRoot.requestPage(btn.modelData.id) }
                     }
                 }
             }
@@ -281,6 +228,59 @@ Item {
                 }
                 HoverHandler { id: pillHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: pillTap; onTapped: dockRoot.requestTogglePill() }
+            }
+
+            // GTA 6 Leonida map on Map Genie (user request 2026-11-30): toggles the
+            // MapPopup window (main.cpp, vyMap); M does the same. Live page, no copied map data.
+            Item {
+                objectName: "dock-map"
+                implicitWidth: 32
+                implicitHeight: 30
+                scale: mapTap.pressed ? 0.86 : 1
+                Behavior on scale { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } }
+                VIcon {
+                    anchors.centerIn: parent
+                    name: "map"
+                    strokeWidth: 1.7
+                    color: "#FFFFFF"
+                    opacity: mapHover.hovered ? 1.0 : 0.45
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+                }
+                Rectangle {
+                    objectName: "videoCover"
+                    property real coverRadius: 7
+                    readonly property bool on: mapHover.hovered
+                    x: (parent.width - width) / 2
+                    y: 38
+                    width: mapTipText.implicitWidth + 18
+                    height: mapTipText.implicitHeight + 10
+                    radius: 7
+                    color: Theme.popover
+                    border.width: 1
+                    border.color: Theme.stroke2
+                    opacity: on ? 1 : 0
+                    visible: opacity > 0
+                    scale: on ? 1 : 0.85
+                    transformOrigin: Item.Top
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
+                    Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                    Text {
+                        id: mapTipText
+                        anchors.centerIn: parent
+                        text: qsTr("GTA 6 地图（%1 · Map Genie）").arg(veyra.shortcuts.map || qsTr("未设置"))
+                        color: "#FFFFFF"
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+                }
+                HoverHandler { id: mapHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    id: mapTap
+                    onTapped: {
+                        if (typeof vyMap !== "undefined" && vyMap) vyMap.toggle()
+                        else Qt.openUrlExternally("https://mapgenie.io/grand-theft-auto-6/maps/leonida")
+                    }
+                }
             }
 
             // .dock-live: the engine-running lamp. Lit only when the engine really

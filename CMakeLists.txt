@@ -1364,6 +1364,28 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   target_compile_options(veyra_startup_music PRIVATE /utf-8)
   target_include_directories(veyra_startup_music PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(veyra_startup_music PUBLIC veyra_base Qt6::Core PRIVATE ole32 oleaut32 mfplat mfuuid)
+  # GTA 6 map popup (M). Uses the Microsoft WebView2 SDK (BSD-3-Clause, vcpkg port
+  # webview2:x64-windows-static: header + static loader, no DLL to ship) when found;
+  # without it the popup falls back to the system browser.
+  add_library(veyra_map_popup STATIC src/ui/MapPopup.cpp include/veyra/ui/MapPopup.h)
+  set_target_properties(veyra_map_popup PROPERTIES AUTOMOC ON)
+  target_compile_features(veyra_map_popup PUBLIC cxx_std_20)
+  target_compile_options(veyra_map_popup PRIVATE /utf-8)
+  target_include_directories(veyra_map_popup PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(veyra_map_popup PUBLIC veyra_base Qt6::Core Qt6::Gui PRIVATE dwmapi)
+  set(VEYRA_WEBVIEW2_ROOT "" CACHE PATH "vcpkg webview2 (static) install root; empty = look next to libass")
+  find_path(VEYRA_WEBVIEW2_INCLUDE_DIR WebView2.h
+    HINTS "${VEYRA_WEBVIEW2_ROOT}/include" "${VEYRA_LIBASS_ROOT}/include" NO_DEFAULT_PATH)
+  find_library(VEYRA_WEBVIEW2_LOADER WebView2LoaderStatic
+    HINTS "${VEYRA_WEBVIEW2_ROOT}/lib" "${VEYRA_LIBASS_ROOT}/lib" NO_DEFAULT_PATH)
+  if(VEYRA_WEBVIEW2_INCLUDE_DIR AND VEYRA_WEBVIEW2_LOADER)
+    message(STATUS "WebView2 map popup: ${VEYRA_WEBVIEW2_INCLUDE_DIR}")
+    target_compile_definitions(veyra_map_popup PRIVATE VEYRA_HAS_WEBVIEW2=1)
+    target_include_directories(veyra_map_popup PRIVATE "${VEYRA_WEBVIEW2_INCLUDE_DIR}")
+    target_link_libraries(veyra_map_popup PRIVATE "${VEYRA_WEBVIEW2_LOADER}" version advapi32 ole32 shlwapi user32)
+  else()
+    message(STATUS "WebView2 SDK not found: the map key opens the system browser")
+  endif()
   add_executable(veyra_startup_music_tests tests/qml/StartupMusicTests.cpp)
   target_link_libraries(veyra_startup_music_tests PRIVATE veyra_startup_music)
   set(VEYRA_UPDATE_PUBLIC_KEY "" CACHE STRING "Ed25519 release verification key as 64 lowercase hex digits")
@@ -1609,7 +1631,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   # Reserve only: pages are committed as they are touched.
   target_link_options(veyra_qml_ui PRIVATE /STACK:8388608)
   # Qt6::CorePrivate only for QUnifiedTimer's slow mode behind --slow-animations.
-  target_link_libraries(veyra_qml_ui PRIVATE veyra_qml_bridge veyra_engine veyra_startup_music Qt6::CorePrivate dbghelp ole32 rstrtmgr)
+  target_link_libraries(veyra_qml_ui PRIVATE veyra_qml_bridge veyra_engine veyra_startup_music veyra_map_popup Qt6::CorePrivate dbghelp ole32 rstrtmgr)
 
   add_executable(veyra_qml_data_tests tests/unit/QmlDataDirectoryTests.cpp src/ui/QmlDataDirectory.cpp)
   add_executable(veyra_capture_capability_tests tests/unit/CaptureCapabilityTests.cpp)
@@ -2143,10 +2165,11 @@ if(TARGET veyra_qml_ui)
   target_sources(veyra_update_worker PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/veyra-updater-version.rc)
 endif()
 configure_file(apps/veyra/resource.h ${CMAKE_CURRENT_BINARY_DIR}/veyra-resource.h COPYONLY)
-configure_file(assets/veyra.ico ${CMAKE_CURRENT_BINARY_DIR}/veyra.ico COPYONLY)
+# nicx rebrand (2026-12-01): the icon file keeps its build name, veyra.ico, for version.rc.in.
+configure_file(assets/nicx.ico ${CMAKE_CURRENT_BINARY_DIR}/veyra.ico COPYONLY)
 if(TARGET veyra_qml_ui)
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/veyra-qml-version.rc PROPERTIES
-    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/veyra.ico;${CMAKE_CURRENT_SOURCE_DIR}/apps/veyra/resource.h")
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/nicx.ico;${CMAKE_CURRENT_SOURCE_DIR}/apps/veyra/resource.h")
 endif()
 # P4-c: the QML front end hosts the same layered child subtitle window.
 if(TARGET veyra_qml_ui)

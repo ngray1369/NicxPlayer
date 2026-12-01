@@ -16,10 +16,10 @@ Rectangle {
 
     implicitWidth: 150
     implicitHeight: compactLabel ? 30 : Math.max(30, valueLabel.implicitHeight + 8)
-    radius: 9
-    color: hover.hovered ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
+    radius: Theme.rCtl
+    color: hover.hovered ? Theme.card2 : Theme.card
     border.width: 1
-    border.color: Theme.stroke
+    border.color: Theme.stroke2
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: menu.openAt(sel, "down") }
 

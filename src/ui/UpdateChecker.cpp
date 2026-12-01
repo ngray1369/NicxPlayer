@@ -1,4 +1,5 @@
 #include "veyra/ui/UpdateChecker.h"
+#include "veyra/ui/CaptureOnly.h"
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QJsonDocument>
@@ -36,22 +37,29 @@ UpdateChecker::~UpdateChecker() {
     }
 }
 void UpdateChecker::startAutomaticCheck() {
-    if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
-    automaticScheduled_ = true;
-    QTimer::singleShot(2500, this, [this] {
-        // A manual check made during startup already fulfils this run's check.
-        if (!checking() && !manual_) check(false);
-    });
+    // Capture-only build: an official update would replace this customised build.
+    if constexpr (veyra::ui::capture_only::kUpdates) {
+        if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
+        automaticScheduled_ = true;
+        QTimer::singleShot(2500, this, [this] {
+            // A manual check made during startup already fulfils this run's check.
+            if (!checking() && !manual_) check(false);
+        });
+    }
 }
 void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     route_ = route;
     portable_.setDownloadRoute(route);
 }
 void UpdateChecker::check(bool manual) {
-    if (checking()) { manual_ = manual_ || manual; return; }
-    manual_ = manual;
-    request(endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_);
-    emit checkingChanged();
+    if constexpr (veyra::ui::capture_only::kUpdates) {
+        if (checking()) { manual_ = manual_ || manual; return; }
+        manual_ = manual;
+        request(endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_);
+        emit checkingChanged();
+    } else {
+        (void)manual;
+    }
 }
 void UpdateChecker::request(const QUrl& url) {
     usingMirror_ = url != endpoint_;

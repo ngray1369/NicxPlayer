@@ -10,6 +10,9 @@ Item {
     // Narrow panels with a wide control (导出 输出设置): the hint runs under the
     // whole row instead of being squeezed beside the control.
     property bool hintBelow: false
+    // nicx: long hints stop at this many lines; the rest shows on hover. 0 = no limit.
+    // Hints placed under the row on purpose (hintBelow) keep their full length.
+    property int hintLines: hintBelow || !Qt.colorEqual(hintColor, Theme.t3) ? 0 : 2
     // Width left for the label and hint beside the control.
     readonly property real textRoom: width - slot.visibleControlWidth - (value.length ? 52 : 0) - 12
     readonly property bool stacked: width > 0 && textRoom < Math.min(170, labelMetrics.advanceWidth(label))
@@ -58,13 +61,20 @@ Item {
             // Grow the row for long labels instead of hiding translated text.
             Text { Layout.fillWidth: true; Layout.minimumWidth: 0; text: row.label; color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; wrapMode: Text.Wrap }
             Text {
+                id: sideHint
                 visible: row.hint.length > 0 && !row.hintUnder
                 text: row.hint
                 color: row.hintColor
                 font.family: Theme.fontUi
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
+                maximumLineCount: row.hintLines > 0 ? row.hintLines : 1000
+                elide: Text.ElideRight
                 Layout.fillWidth: true
+                HoverHandler { id: sideHintHover; enabled: sideHint.truncated }
+                ToolTip.visible: sideHintHover.hovered && sideHint.truncated
+                ToolTip.text: row.hint
+                ToolTip.delay: 300
             }
         }
         Item {
@@ -102,5 +112,11 @@ Item {
         font.family: Theme.fontUi
         font.pixelSize: 11
         wrapMode: Text.WordWrap
+        maximumLineCount: row.hintLines > 0 ? row.hintLines : 1000
+        elide: Text.ElideRight
+        HoverHandler { id: belowHintHover; enabled: belowHint.truncated }
+        ToolTip.visible: belowHintHover.hovered && belowHint.truncated
+        ToolTip.text: row.hint
+        ToolTip.delay: 300
     }
 }

@@ -13,9 +13,11 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
-    width: Math.min(760, Math.max(1, parent ? parent.width - 32 : 640))
+    // nicx: width a side-docked map covers on the right; centred on the rest.
+    property int mapInset: 0
+    width: Math.min(760, Math.max(1, parent ? parent.width - mapInset - 32 : 640))
     height: Math.min(560, Math.max(1, parent ? parent.height - 32 : 480))
-    x: parent ? Math.round((parent.width - width) / 2) : 0
+    x: parent ? Math.round((parent.width - mapInset - width) / 2) : 0
     y: parent ? Math.round((parent.height - height) / 2) : 0
     padding: 18
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside

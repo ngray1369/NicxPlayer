@@ -1,5 +1,6 @@
 // QML bridge: View responsibilities.
 #include "../QmlPlayerBridge_p.h"
+#include "veyra/ui/CaptureOnly.h"
 #include "veyra/ui/MaskGeometry.h"
 
 namespace veyra::ui {
@@ -434,6 +435,12 @@ void QmlPlayerBridge::autoResumeLastSource(bool allowCapture) {
 void QmlPlayerBridge::resumeLastSource() {
     const auto last = lastSource();
     const QString kind = last.value(QStringLiteral("kind")).toString();
+    // Capture-only build: a saved file, stream or screen source is never reopened.
+    const bool allowed = kind == QLatin1String("capture")
+        || (kind == QLatin1String("file") && capture_only::kFiles)
+        || (kind == QLatin1String("screen") && capture_only::kScreen)
+        || ((kind == QLatin1String("ps5") || kind == QLatin1String("moonlight") || kind == QLatin1String("xbox")) && capture_only::kStreaming);
+    if (!allowed) { veyra::log::info("ui-resume-source", "kind=" + kind.toStdString() + " skipped (removed in this build)"); return; }
     veyra::log::info("ui-resume-source", "kind=" + kind.toStdString());
     if(kind==QLatin1String("file")){
         const QString path=last.value(QStringLiteral("label")).toString();

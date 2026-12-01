@@ -1,5 +1,6 @@
 // QML bridge: Chain responsibilities.
 #include "../QmlPlayerBridge_p.h"
+#include "veyra/ui/CaptureOnly.h"
 
 namespace veyra::ui {
 // --- chain ------------------------------------------------------------------
@@ -178,6 +179,7 @@ QVariantList QmlPlayerBridge::effectCatalog() const {
     QVariantList out;
     for (const auto& info : engine::effectCatalog()) {
         if (info.hidden||(impl_->chain.mode==engine::ChainMode::List&&info.type==engine::EffectType::NrStabilizer))continue;
+        if (!capture_only::kBeauty && info.type == engine::EffectType::Beauty) continue;   // capture-only build
         if (impl_->chain.mode == engine::ChainMode::Node && info.type == engine::EffectType::FrameGeneration) {
             for(const auto& choice : fgBackendChoices()) {
                 const auto option=choice.toMap();const auto backend=option.value("id").toString();

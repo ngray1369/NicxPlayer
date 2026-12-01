@@ -29,6 +29,7 @@ ColumnLayout {
     VRow {
         label: qsTr("可变刷新")
         hint: veyra.vrrHint
+        hintLines: 0   // live status: never cut
         VSwitch {
             objectName: "presentation-vrr"
             enabled: veyra.vrrState >= 2
@@ -42,6 +43,7 @@ ColumnLayout {
         label: qsTr("输出上限")
         enabled: !veyra.presentationOwned
         hint: veyra.presentationStatus
+        hintLines: 0   // live status: never cut
         VSeg {
             objectName: "presentation-output-rate"
             options: [{ id: "0", label: qsTr("关闭", "off") }, { id: "1", label: qsTr("跟随显示器") }, { id: "2", label: qsTr("自定义") }]

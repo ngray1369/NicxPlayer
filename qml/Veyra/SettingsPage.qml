@@ -45,7 +45,7 @@ VPage {
     readonly property var sections: [
         { id: "look",   label: qsTr("外观"), icon: "palette" },
         { id: "window", label: qsTr("启动与窗口"), icon: "appwin" },
-        { id: "play",   label: qsTr("播放", "section"), icon: "play" },
+        { id: "play",   label: Theme.featureFiles ? qsTr("播放", "section") : qsTr("录制与输出"), icon: "play" },
         { id: "audio",  label: qsTr("音频"), icon: "vol" },
         { id: "perf",   label: qsTr("性能"), icon: "gauge" },
         { id: "compat", label: qsTr("兼容"), icon: "monitor" },
@@ -55,7 +55,7 @@ VPage {
         { id: "about", label: qsTr("关于"), icon: "info" },
         // The one entry with a coloured icon, so it can be found.
         { id: "sponsor", label: qsTr("赞助作者"), icon: "heart", tint: "#FF6B81" }
-    ]
+    ].filter(s => (s.id !== "ps5" || Theme.featureStreaming) && (s.id !== "sponsor" || Theme.featureSponsor))
 
     // --- nav ---------------------------------------------------------------
     Rectangle {
@@ -193,6 +193,7 @@ VPage {
                     VGroup {
                         // 日落 (the default) or the original black-grey 经典 palette.
                         VRow {
+                            visible: false   // nicx has one palette
                             label: qsTr("界面配色")
                             hint: qsTr("日落：深靛紫底、日落渐变强调色；经典：原来的黑灰配色")
                             VSeg {
@@ -216,6 +217,7 @@ VPage {
                         // This saved switch controls future launches. The corner button
                         // stops only the current launch and leaves this preference intact.
                         VRow {
+                            visible: Theme.featureStartupMusic
                             label: qsTr("启动音乐")
                             hint: typeof vyMusic !== "undefined" && vyMusic.available
                                   ? qsTr("每次启动播放一次，动画结束后继续；此开关会保存，角落按钮仅停止本次")
@@ -231,7 +233,7 @@ VPage {
                         }
                         VRow {
                             label: qsTr("页面切换栏")
-                            hint: qsTr("平时隐藏；鼠标碰到窗口顶部时弹下来")
+                            hint: qsTr("只用于直播页：平时隐藏，鼠标碰到窗口顶部时弹下来")
                             VSeg {
                                 objectName: "set-dock"
                                 options: [{ id: "auto", label: qsTr("自动隐藏") }, { id: "always", label: qsTr("始终显示") }]
@@ -240,6 +242,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: false   // nicx has one accent
                             label: qsTr("强调色")
                             hint: qsTr("开关、进度、选中状态")
                             // .swatch: two colour dots, the chosen one ringed and 1.12x.
@@ -296,6 +299,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: false   // nicx draws a flat ground
                             label: qsTr("背景渐变强度")
                             hint: Theme.dusk ? qsTr("日落天空的渐变强度，带抖动防色带") : qsTr("深黑底上的极轻渐变与抖动（防色带）")
                             VSeg {
@@ -360,13 +364,13 @@ VPage {
                     VGroup {
                         VRow {
                             label: qsTr("打开时的默认页面")
-                            hint: qsTr("首页 = 选择片源的页面（点顶部 Logo 也能回到这里）")
+                            hint: qsTr("首页 = 选择并开始采集的页面（点左上角 Logo 也能回到这里）")
                             VSeg {
                                 objectName: "set-default-page"
                                 options: [
                                     { id: "home", label: qsTr("首页") },
-                                    { id: "min", label: qsTr("极简模式") },
-                                    { id: "pro", label: qsTr("专业模式") },
+                                    { id: "min", label: qsTr("直播") },
+                                    { id: "pro", label: qsTr("增强", "page") },
                                     { id: "last", label: qsTr("上次") }
                                 ]
                                 current: veyra.defaultPage
@@ -391,7 +395,7 @@ VPage {
                         }
                         VRow {
                             label: qsTr("启动后自动继续上次内容")
-                            hint: qsTr("视频恢复上次进度；采集卡沿用上次设备与设置")
+                            hint: Theme.featureFiles ? qsTr("视频恢复上次进度；采集卡沿用上次设备与设置") : qsTr("启动后重新打开上次的采集卡和设置")
                             VSwitch {
                                 objectName: "set-auto-resume"
                                 checked: !!veyra.preferences.autoResume
@@ -399,6 +403,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: Theme.featureFiles   // files only
                             label: qsTr("记住播放位置")
                             hint: qsTr("重新打开同一个文件时从上次位置继续")
                             VSwitch {
@@ -416,9 +421,9 @@ VPage {
                     Layout.fillWidth: true
                     spacing: 12
                     visible: root.section === "play"
-                    VH1 { text: qsTr("播放", "section") }
+                    VH1 { text: Theme.featureFiles ? qsTr("播放", "section") : qsTr("录制与输出") }
                     Text {
-                        text: qsTr("文件播放、字幕与截图的默认行为。")
+                        text: Theme.featureFiles ? qsTr("文件播放、字幕与截图的默认行为。") : qsTr("HDR 输出、截图、录制与即时回放。")
                         color: Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
@@ -427,6 +432,7 @@ VPage {
                     }
                     VGroup {
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("解码")
                             hint: (veyra.preferences.decode || "auto") === "hardware"
                                   ? qsTr("强制硬解 = 只用硬件解码，打不开时报错不回退；下次打开文件生效")
@@ -444,12 +450,14 @@ VPage {
                             VSeg { options: [{id:"0",label:"HDR10"},{id:"1",label:qsTr("scRGB 浮点")}]; current: String(veyra.hdrOutputMode); onPicked: id => veyra.hdrOutputMode = Number(id) }
                         }
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("自动去隔行")
-                            hint: veyra.deinterlaceAvailable ? qsTr("只处理标记为隔行的视频，优先使用 GPU；软解使用兼容算法。下次打开视频生效。") : qsTr("当前软件包未包含去隔行组件")
+                            hint: veyra.deinterlaceAvailable ? qsTr("只处理标记为隔行的视频，优先使用 GPU；软解使用兼容算法。下次开始采集时生效。") : qsTr("当前软件包未包含去隔行组件")
                             VSwitch { enabled: veyra.deinterlaceAvailable; checked: veyra.preferences.deinterlace !== false; onToggled: checked => veyra.setPreference("deinterlace",checked) }
                         }
                         // Network / server playback (#48). Read when a source opens.
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("网络缓冲")
                             hint: qsTr("网络地址、直播与服务器视频先攒一段再播放；服务器速度低于视频码率时暂停缓冲并说明原因，不会报错黑屏。下次打开网络视频生效")
                             VSeg {
@@ -461,6 +469,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("起播预缓冲")
                             hint: qsTr("开始播放前先攒够的秒数；“跟随缓冲档”按上面的缓冲档位决定。下次打开网络视频生效")
                             VSelect {
@@ -475,6 +484,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("断线自动重连")
                             hint: qsTr("网络中断后自动重连：点播从断点继续，直播重新连接；关闭后断线即停止。下次打开网络视频生效")
                             VSwitch {
@@ -484,6 +494,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: Theme.featureFiles
                             label: qsTr("损坏画面处理")
                             hint: (veyra.preferences.networkCorrupt || "conceal") === "keyframe"
                                   ? qsTr("等待关键帧 = 丢弃损坏的画面，停在上一帧直到下一个完好的关键帧；只对网络视频与 MPEG-TS 生效")
@@ -633,6 +644,7 @@ VPage {
 
                         }
                         VRow {
+                            visible: Theme.featureSubtitles
                             label: qsTr("字幕默认字号")
                             hint: qsTr("双行不自动缩小；更多样式在字幕设置里")
                             VSeg {
@@ -644,7 +656,7 @@ VPage {
                             }
                         }
                         VRow {
-                            visible: (veyra.liveTranslation || null) !== null
+                            visible: Theme.featureSubtitles && (veyra.liveTranslation || null) !== null
                             label: qsTr("实时翻译")
                             VButton {
                                 objectName: "set-live-translation"
@@ -729,7 +741,7 @@ VPage {
                             hint: qsTr("编码器先快速分析一遍画面再分配码率，同样码率下快速运动和复杂画面更清晰；仅 NVIDIA（NVENC），四分之一分辨率首遍更轻，完整分辨率最好但更重 · 默认关闭")
                             VSeg {
                                 objectName: "set-recmultipass"
-                                options: [{ id: "0", label: qsTr("关闭") }, { id: "1", label: qsTr("四分之一") }, { id: "2", label: qsTr("完整") }]
+                                options: [{ id: "0", label: qsTr("关闭", "off") }, { id: "1", label: qsTr("四分之一") }, { id: "2", label: qsTr("完整") }]
                                 current: String(veyra.preferences.recordMultipass !== undefined ? veyra.preferences.recordMultipass : 0)
                                 onPicked: id => veyra.setPreference("recordMultipass", Number(id))
                             }
@@ -789,6 +801,7 @@ VPage {
                     }
                     VGroup {
                         objectName: "set-virtual-camera-group"
+                        visible: Theme.featureVirtualCamera
                         VRow {
                             label: qsTr("直播软件兼容组件")
                             hint: {
@@ -902,7 +915,7 @@ VPage {
                             visible: false
                             Layout.fillWidth: true
                             Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.bottomMargin: 10
-                            text: qsTr("只用驱动补帧时：在专业模式的补帧页关闭补帧，再到 NVIDIA App 打开 Smooth Motion（AI 插帧）。") + "\n"
+                            text: qsTr("只用驱动补帧时：在增强页的补帧标签关闭补帧，再到 NVIDIA App 打开 Smooth Motion（AI 插帧）。") + "\n"
                                   + qsTr("只用 DLSS / XeSS 补帧时：到 NVIDIA App 关闭 Smooth Motion。") + "\n"
                                   + qsTr("软件不检测、不拦截两者叠加，也不修改驱动配置；AMD FSR 补帧暂不提供。")
                             color: Theme.t2
@@ -932,7 +945,7 @@ VPage {
                     VGroup {
                         VRow {
                             label: qsTr("声音同步")
-                            hint: veyra.audioSyncMode === 0 ? (veyra.audioSyncLive ? qsTr("软件估算补偿 ") + veyra.audioCompensationMs.toFixed(0) + " ms" : qsTr("自动估算 · 采集卡 / PS5 实时输入时生效"))
+                            hint: veyra.audioSyncMode === 0 ? (veyra.audioSyncLive ? qsTr("软件估算补偿 ") + veyra.audioCompensationMs.toFixed(0) + " ms" : qsTr("自动估算 · 采集卡实时输入时生效"))
                                   : veyra.audioSyncMode === 1 ? qsTr("手动偏移 · 实时输入时生效") : qsTr("关闭补偿")
                             VSeg {
                                 options: [{ id: "0", label: qsTr("自动估算") }, { id: "1", label: qsTr("手动") }, { id: "2", label: qsTr("关闭", "off") }]
@@ -967,6 +980,7 @@ VPage {
                         VRow {
                             label: qsTr("输出设备与下混")
                             hint: veyra.audioOutputStatus
+                            hintLines: 0   // live status: never cut
                             VButton { text: qsTr("音频设置…"); onClicked: veyra.openAudioDialog() }
                         }
                     }
@@ -990,6 +1004,7 @@ VPage {
                     VGroup {
                         VRow {
                             label: qsTr("GPU 优先级")
+                            hintLines: 0   // live status: never cut
                             hint: veyra.gpuPriorityStatus + qsTr("；默认“高”，同时运行游戏或其他重负载程序变慢时可改为“普通”")
                             VSeg {
                                 objectName: "set-gpu-priority"
@@ -1002,7 +1017,7 @@ VPage {
                             label: qsTr("启动时预热增强组件")
                             hint: !veyra.enhancementPrewarmAvailable
                                   ? qsTr("当前显卡不支持预热")
-                                  : qsTr("默认关闭。开启后首页空闲时预先准备已启用的单层 NR 或超分，首次打开约快 2 秒；准备好后会一直占用约 0.8–1.8 GB 显存，直到打开视频")
+                                  : qsTr("默认关闭。开启后首页空闲时预先准备已启用的单层 NR 或超分，首次开始约快 2 秒；准备好后会一直占用约 0.8–1.8 GB 显存，直到开始采集")
                             VSwitch {
                                 objectName: "set-prewarm-enhancement"
                                 enabled: veyra.enhancementPrewarmAvailable
@@ -1012,7 +1027,7 @@ VPage {
                         }
                         VRow {
                             label: qsTr("GPU 占用监控")
-                            hint: qsTr("专业页「GPU 占用」只统计这一块显卡") + (veyra.gpuMonitorName ? qsTr("；当前：") + veyra.gpuMonitorName : "")
+                            hint: qsTr("增强页「GPU 占用」只统计这一块显卡") + (veyra.gpuMonitorName ? qsTr("；当前：") + veyra.gpuMonitorName : "")
                             VSelect {
                                 objectName: "set-monitor-gpu"
                                 implicitWidth: 230
@@ -1137,6 +1152,7 @@ VPage {
                             }
                         }
                         DialogNote {
+                            visible: Theme.featureVirtualCamera   // the camera is left out of this build
                             text: qsTr("直播建议开启 Veyra 虚拟摄像机，在 OBS 中添加「视频采集设备」，选择 Veyra Virtual Camera。")
                         }
                         VRow {
@@ -1158,10 +1174,10 @@ VPage {
                                       ? qsTr("监控兼容绘制已启用：OSD 只显示在视频上；部分阴影与模糊简化")
                                       : automatic
                                         ? qsTr("启动时检测到小飞机（RTSS）、NVIDIA 信息浮窗或游戏加加就改用软件绘制界面，它们只显示在视频上")
-                                        : qsTr("界面始终用显卡绘制；小飞机 OSD 不在 Veyra 里显示；开着 NVIDIA 信息浮窗或游戏加加时可能卡死")
+                                        : qsTr("界面始终用显卡绘制；小飞机 OSD 不在 nicx 里显示；开着 NVIDIA 信息浮窗或游戏加加时可能卡死")
                             VSeg {
                                 objectName: "set-overlay-compat"
-                                options: [{ id: "auto", label: qsTr("自动") }, { id: "off", label: qsTr("关闭") }]
+                                options: [{ id: "auto", label: qsTr("自动") }, { id: "off", label: qsTr("关闭", "off") }]
                                 current: veyra.preferences.overlayCompat || "auto"
                                 onPicked: id => {
                                     if (veyra.setPreference("overlayCompat", id) && !veyra.obsGameCaptureActive
@@ -1278,9 +1294,10 @@ VPage {
                                 { id: "hold", a: qsTr("按住查看原画") },
                                 { id: "screenshot", a: qsTr("截图") },
                                 { id: "record", a: qsTr("开始 / 停止录制") },
-                                { id: "replay", a: qsTr("保存即时回放"), note: qsTr("需先在「设置 → 播放」开启即时回放") },
+                                { id: "replay", a: qsTr("保存即时回放"), note: Theme.featureFiles ? qsTr("需先在「设置 → 播放」开启即时回放") : qsTr("需先在「设置 → 录制与输出」开启即时回放") },
                                 { id: "fullscreenStats", a: qsTr("显示 / 隐藏全屏帧率") },
-                                { id: "toggleMode", a: qsTr("切换极简 / 专业") }
+                                { id: "toggleMode", a: qsTr("切换直播 / 增强") },
+                                { id: "map", a: qsTr("GTA 6 地图"), note: qsTr("地图里也用这个键关闭；Esc 始终可以关闭") }
                             ]
                             delegate: VRow {
                                 id: keyRow
@@ -1317,13 +1334,13 @@ VPage {
                     VGroup {
                         Repeater {
                             model: [
-                                { a: qsTr("后退 / 前进 5 秒"), k: "← / →" },
-                                { a: qsTr("播放 / 暂停（播放文件时）"), k: qsTr("单击画面") },
+                                { a: qsTr("后退 / 前进 5 秒"), k: "← / →", files: true },
+                                { a: qsTr("播放 / 暂停（播放文件时）"), k: qsTr("单击画面"), files: true },
                                 { a: qsTr("音量"), k: "↑ / ↓" },
-                                { a: qsTr("打开文件 / 导出页"), k: "Ctrl+O / Ctrl+E" },
-                                { a: qsTr("字幕开关 / 主轨 / 副轨"), k: "B / T / Y" },
-                                { a: qsTr("字幕延时 50 ms（Shift = 1 s）"), k: "Z / X" },
-                            ]
+                                { a: qsTr("打开文件 / 导出页"), k: "Ctrl+O / Ctrl+E", files: true },
+                                { a: qsTr("字幕开关 / 主轨 / 副轨"), k: "B / T / Y", files: true },
+                                { a: qsTr("字幕延时 50 ms（Shift = 1 s）"), k: "Z / X", files: true },
+                            ].filter(r => !r.files || Theme.featureFiles)   // nicx: file-only keys hidden
                             delegate: VRow {
                                 required property var modelData
                                 label: modelData.a
@@ -1392,6 +1409,7 @@ VPage {
                                     && !!((veyra.effectCapabilities || {}).anr || {}).downloadable
                                 label: modelData.name
                                 hint: downloading ? download.status : modelData.detail
+                                hintLines: 0   // live status: never cut
                                 value: downloading ? download.percent + "%" : ""
                                 VButton {
                                     visible: componentRow.downloading || componentRow.downloadable
@@ -1421,22 +1439,32 @@ VPage {
                         spacing: 18
                         Image {
                             source: Theme.logoImage
-                            sourceSize.width: 88
+                            sourceSize.width: 64
                             fillMode: Image.PreserveAspectFit
                         }
                         ColumnLayout {
                             spacing: 4
-                            VH1 { text: "Veyra" }
+                            VH1 { text: Theme.brandName }
                             Text {
                                 text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
                             }
+                            // GPL-3.0: nicx is a modified Veyra; the credit and licence stay.
+                            Text {
+                                Layout.maximumWidth: 520
+                                wrapMode: Text.Wrap
+                                text: qsTr("基于 Veyra（Veyra 贡献者）修改，按 GPL-3.0 发布。许可证、源码说明和第三方声明随软件提供。")
+                                color: Theme.t3
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsSmall
+                            }
                         }
                     }
                     VGroup {
                         VRow {
+                            visible: Theme.featureUpdates
                             label: qsTr("下载线路")
                             hint: qsTr("镜像失败时自动改用 GitHub 直连。")
                             VSelect {
@@ -1452,6 +1480,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: Theme.featureUpdates
                             label: qsTr("检查更新")
                             hint: veyra.updates.latestVersion.length > 0
                                   ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)
@@ -1487,6 +1516,8 @@ VPage {
                             }
                         }
                         VRow {
+                            // nicx: hidden — this opens the upstream Veyra issue tracker.
+                            visible: false
                             label: qsTr("反馈问题")
                             hint: qsTr("打开 GitHub Issues，诊断信息已自动复制")
                             VButton { text: qsTr("打开"); onClicked: veyra.openFeedbackPage() }
@@ -1497,6 +1528,7 @@ VPage {
                             VButton { objectName: "about-sponsor"; text: qsTr("前往"); onClicked: root.section = "sponsor" }
                         }
                         VRow {
+                            visible: false   // nicx: the upstream project's community groups
                             label: qsTr("交流群")
                             hint: qsTr("群二维码在项目主页 README 里")
                             VButton { text: qsTr("查看"); onClicked: veyra.openProjectPage() }

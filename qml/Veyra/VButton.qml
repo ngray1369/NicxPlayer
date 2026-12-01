@@ -30,16 +30,16 @@ Rectangle {
         + (iconName.length ? 25 : 0) + (trailingIcon.length ? 19 : 0) + 24)
     implicitHeight: Theme.ctlHeight
     radius: Theme.rCtl
-    color: primary ? Theme.accent
-         : ghost ? (hover.hovered ? Qt.rgba(1, 1, 1, 0.07) : "transparent")
-         : (hover.hovered ? Theme.card3 : Theme.card2)
+    color: primary ? (hover.hovered ? Theme.primaryHover : Theme.primaryFill)
+         : ghost ? (hover.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+         : (hover.hovered ? Theme.card3 : "transparent")
     border.width: (primary || ghost) ? 0 : 1
-    border.color: hover.hovered ? Qt.rgba(1, 1, 1, 0.2) : Theme.stroke2
+    border.color: hover.hovered ? Qt.rgba(1, 1, 1, 0.18) : Theme.stroke2
     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
     // .btn:active { transform: scale(.95) }
     // A disabled button reads as such (undo with nothing to undo).
     opacity: enabled ? 1.0 : 0.4
-    scale: tap.pressed ? 0.95 : 1.0
+    scale: tap.pressed ? 0.97 : 1.0
     Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
 
     // The dusk palette's sunset accent: a primary button is the gradient.
@@ -67,7 +67,7 @@ Rectangle {
             elide: Text.ElideMiddle
             anchors.verticalCenter: parent.verticalCenter
             text: btn.glyph.length > 0 ? btn.glyph + (btn.text.length > 0 ? "  " + btn.text : "") : btn.text
-            color: btn.primary ? Theme.accentInk : (btn.ghost ? Theme.t2 : Theme.t1)
+            color: btn.primary ? Theme.primaryInk : (btn.ghost ? Theme.t2 : Theme.t1)
             font.family: Theme.fontUi
             font.pixelSize: btn.fontSize > 0 ? btn.fontSize : Theme.fsBody
             font.weight: btn.primary ? Font.DemiBold : Font.Medium

@@ -1,5 +1,6 @@
 // Virtual camera controls; pixels and device lifetime are owned by the engine.
 #include "../QmlPlayerBridge_p.h"
+#include "veyra/ui/CaptureOnly.h"
 #include "veyra/ui/UiLanguage.h"
 #include "veyra/Log.h"
 #include <exception>
@@ -20,6 +21,7 @@ int QmlPlayerBridge::virtualCameraFps()const{
     const int n=impl_->prefInt("virtualCameraFps",0);return n==30||n==60||n==120?n:0;
 }
 void QmlPlayerBridge::setVirtualCameraEnabled(bool enabled){
+    if(enabled&&!capture_only::kVirtualCamera)return;   // capture-only build: the camera never starts
     cameraAction(*this,[&]{
         std::wstring error;
         const bool before=virtualCameraEnabled();
@@ -41,7 +43,7 @@ void QmlPlayerBridge::uninstallVirtualCamera(){
             if(previousError==translated||impl_->virtualCameraState.value("setupError").toString()!=translated)
                 emit notice(translated,true);
         }else{
-            if(!impl_->engine.virtualCameraSnapshot().installing)emit notice(tr("已卸载当前用户的 Veyra 虚拟摄像机"),false);
+            if(!impl_->engine.virtualCameraSnapshot().installing)emit notice(tr("已卸载当前用户的 nicx 虚拟摄像机"),false);
             pollVirtualCamera();
         }
     });

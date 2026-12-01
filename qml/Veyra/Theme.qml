@@ -1,90 +1,91 @@
-// Design tokens, transcribed from the approved prototype's app.css.
-//
-// Every classic value here is copied from the prototype rather than chosen. That
-// is the point of this file: the interface has to match the approved design, so
-// the numbers live in one place that can be diffed against app.css.
-//
-// 设置 → 外观 → 界面配色 adds a second palette, 日落 (dusk, the default since
-// 2026-11-14): the same depths tinted indigo-violet, a sunset accent that fills
-// switches, sliders, primary buttons and seek bars as a peach -> pink gradient
-// (VAccentFill.qml), and a twilight backdrop (tools/qt_probe/make-backdrop-dusk.py).
-// Its values are our own, chosen after sunset skies. "classic" keeps every value
-// of the prototype exactly.
+// Design tokens for the nicx interface (minimal dark, 2026-12-01; mockup at
+// claude.ai/artifact/64ehfPw69Jev5qQkAykkSX). Every colour, radius and type size
+// lives here so components never spell their own. Before the rebrand this file
+// held the Veyra prototype's classic and dusk palettes (see git history).
 pragma Singleton
 import QtQuick
 
 QtObject {
-    // --- palette ------------------------------------------------------------
-    property string paletteName: "dusk"
-    readonly property bool dusk: paletteName !== "classic"
+    // --- capture-only build ---------------------------------------------------
+    // This build keeps the capture card, frame generation, the picture effects,
+    // recording, instant replay and screenshots. The features below are removed
+    // from the interface; their engine code is untouched. Setting one to true
+    // brings its buttons, menus and shortcuts back. The matching C++ start-up
+    // paths are switched in include/veyra/ui/CaptureOnly.h.
+    readonly property bool featureFiles: false          // video files, playlists, URLs, drag and drop
+    readonly property bool featureStreaming: false      // PS5 / PC / Xbox streaming
+    readonly property bool featureScreen: false         // screen capture
+    readonly property bool featureExport: false         // video and image export page
+    readonly property bool featureVirtualCamera: false
+    readonly property bool featureSubtitles: false      // subtitles and live translation
+    readonly property bool featureBeauty: false         // beauty filter and portrait backgrounds
+    readonly property bool featureUpdates: false        // update check and banner
+    readonly property bool featureSponsor: false        // sponsor / donation panel
+    readonly property bool featureStartupMusic: false
 
-    // --- surfaces (app.css .vy) -------------------------------------------
-    readonly property color card: dusk ? "#161425" : "#131317"
-    readonly property color card2: dusk ? "#1C192C" : "#19191E"
-    readonly property color card3: dusk ? "#262238" : "#24242A"
-    readonly property color popover: dusk ? "#1D1A2D" : "#1B1B20"
-    readonly property color dialog: dusk ? "#171526" : "#141418"
-    readonly property color stroke: dusk ? Qt.rgba(0.88, 0.84, 1, 0.09) : Qt.rgba(1, 1, 1, 0.07)
-    readonly property color stroke2: dusk ? Qt.rgba(0.88, 0.84, 1, 0.16) : Qt.rgba(1, 1, 1, 0.13)
-    // The app background: a radial gradient in the prototype, approximated here
-    // with the three stops it interpolates between.
-    readonly property color bgOuter: dusk ? "#100E1D" : "#070709"
-    readonly property color bgMid: dusk ? "#161328" : "#0C0C10"
-    readonly property color bgInner: dusk ? "#201B34" : "#17171C"
+    // --- palette: nicx minimal dark (2026-12-01) --------------------------
+    // One flat near-black ground, one accent, no gradients, glow or backdrop art.
+    // paletteName / accentName / backdropLevel stay assignable (Main.qml binds the
+    // saved preferences to them) but no longer change the look.
+    property string paletteName: "nicx"
+    readonly property bool dusk: false
+
+    // --- surfaces ---------------------------------------------------------
+    readonly property color card: "#121214"
+    readonly property color card2: "#18181B"
+    readonly property color card3: "#232327"
+    readonly property color popover: "#18181B"
+    readonly property color dialog: "#121214"
+    readonly property color stroke: "#1F1F23"
+    readonly property color stroke2: "#2A2A2F"
+    readonly property color bgOuter: "#0A0A0B"
+    readonly property color bgMid: "#0A0A0B"
+    readonly property color bgInner: "#0A0A0B"
     readonly property color videoBlack: "#000000"
-    // Dark neutrals some components still spell out (the cinema pill, the node
-    // canvas, the dock): exactly that colour in the classic palette, the same
-    // depth tinted indigo-violet in the dusk one.
+    // Dark neutrals some components spell out (the cinema pill, the node canvas).
     function shade(r, g, b, a) {
-        const alpha = a === undefined ? 1 : a
-        return dusk ? Qt.rgba(Math.min(255, r + 2) / 255, Math.max(0, g - 1) / 255, Math.min(255, b + 14) / 255, alpha)
-                    : Qt.rgba(r / 255, g / 255, b / 255, alpha)
+        return Qt.rgba(r / 255, g / 255, b / 255, a === undefined ? 1 : a)
     }
 
     // --- text -------------------------------------------------------------
-    readonly property color t1: dusk ? "#F7F4FC" : "#F3F3F5"
-    readonly property color t2: dusk ? Qt.rgba(0.969, 0.957, 0.988, 0.64) : Qt.rgba(0.953, 0.953, 0.961, 0.62)
-    readonly property color t3: dusk ? Qt.rgba(0.969, 0.957, 0.988, 0.40) : Qt.rgba(0.953, 0.953, 0.961, 0.38)
+    readonly property color t1: "#F4F4F5"
+    readonly property color t2: "#A1A1AA"
+    readonly property color t3: "#8A8A93"
 
     // --- accent and state -------------------------------------------------
-    // 设置 → 强调色: orange (default; the sunset accent in the dusk palette) or
-    // the design's .accent-white variant (a neon white with a pink glow in dusk).
-    property string accentName: "orange"
-    readonly property bool accentWhite: accentName === "white"
-    readonly property color accent: accentWhite ? (dusk ? "#FFF6FB" : "#F3F3F5") : (dusk ? "#F287A7" : "#FF8A3D")
-    readonly property color accentInk: accentWhite ? (dusk ? "#1E0B1A" : "#0B0B0E") : (dusk ? "#2A0B1E" : "#1B0E04")
-    readonly property color accentSoft: accentWhite ? Qt.rgba(1, 1, 1, 0.1)
-                                      : dusk ? Qt.rgba(0.949, 0.529, 0.655, 0.15) : Qt.rgba(1, 0.541, 0.239, 0.14)
-    readonly property color accentGlow: accentWhite ? (dusk ? Qt.rgba(0.96, 0.62, 0.82, 0.42) : Qt.rgba(1, 1, 1, 0.35))
-                                      : dusk ? Qt.rgba(0.949, 0.529, 0.655, 0.38) : Qt.rgba(1, 0.541, 0.239, 0.35)
-    // The sunset accent fills as a gradient (VAccentFill.qml): peach -> pink,
-    // on to lilac along the seek bars.
-    readonly property bool accentGradient: dusk && !accentWhite
-    readonly property color accentFrom: "#F0B17B"
-    readonly property color accentTo: "#EF6FA3"
-    readonly property color accentFar: "#BB96F3"
-    // 设置 → 背景渐变强度: 0 none, 1 light (the design default), 2 medium.
-    property int backdropLevel: 1
-    readonly property string backdropImage: (dusk ? "backdrop-dusk" : "backdrop") + (backdropLevel === 2 ? "-strong" : "") + ".png"
-    // The logo: the neon gradient gamepad in the dusk palette (tools/qt_probe/make-logo-dusk.py,
-    // from assets/veyra-logo-dusk.webp), the original white one in classic. Same canvas and box.
-    readonly property string logoImage: dusk ? "logo-dusk.png" : "logo.png"
-    readonly property color ok: dusk ? "#5ED4B2" : "#3DDC84"
-    readonly property color okGlow: dusk ? Qt.rgba(0.369, 0.831, 0.698, 0.16) : Qt.rgba(0.239, 0.863, 0.518, 0.16)
-    readonly property color warn: "#F5C84B"
-    readonly property color warnGlow: Qt.rgba(0.961, 0.784, 0.294, 0.16)
-    readonly property color err: "#FF5D5D"
-    readonly property color errGlow: Qt.rgba(1, 0.365, 0.365, 0.16)
-    readonly property color exp: "#B79BFF"
-    readonly property color expSoft: Qt.rgba(0.718, 0.608, 1.0, 0.14)
+    property string accentName: "blue"
+    readonly property bool accentWhite: false
+    readonly property color accent: "#5B8CFF"
+    readonly property color accentInk: "#0A0A0B"
+    readonly property color accentSoft: Qt.rgba(0.357, 0.549, 1, 0.14)
+    readonly property color accentGlow: "transparent"
+    // Primary buttons are white on black; the accent marks on / selected / focus.
+    readonly property color primaryFill: "#F4F4F5"
+    readonly property color primaryHover: "#FFFFFF"
+    readonly property color primaryInk: "#0A0A0B"
+    readonly property bool accentGradient: false
+    readonly property color accentFrom: accent
+    readonly property color accentTo: accent
+    readonly property color accentFar: accent
+    property int backdropLevel: 0
+    readonly property string backdropImage: ""
+    // The nicx mark: a light rounded square with a lowercase n (make-nicx-brand.py).
+    readonly property string logoImage: "nicx-mark.png"
+    readonly property string brandName: "nicx"
+    readonly property color ok: "#34D399"
+    readonly property color okGlow: Qt.rgba(0.204, 0.827, 0.6, 0.14)
+    readonly property color warn: "#F5A524"
+    readonly property color warnGlow: Qt.rgba(0.961, 0.647, 0.141, 0.14)
+    readonly property color err: "#FF4D4D"
+    readonly property color errGlow: Qt.rgba(1, 0.302, 0.302, 0.14)
+    readonly property color exp: "#A1A1AA"
+    readonly property color expSoft: Qt.rgba(1, 1, 1, 0.06)
 
-    // --- geometry (--r-win / --r-card / --r-ctl) --------------------------
-    // The window radius is 8px, small, because Windows' own default is small.
-    // The video surface is NEVER rounded: .video in the prototype carries
-    // border-radius:0!important because rounding crops the picture.
+    // --- geometry ---------------------------------------------------------
+    // The video surface is never rounded: rounding crops the picture.
     readonly property int rWindow: 8
-    readonly property int rCard: 14
-    readonly property int rCtl: 10
+    readonly property int rCard: 12
+    readonly property int rCtl: 8
 
     // --- motion (--spring / --spring-soft / --out) ------------------------
     // easing.bezierCurve takes whole cubic segments, six numbers each
@@ -141,29 +142,29 @@ QtObject {
     // Per interface language (Qt.uiLanguage, set by the bridge): Japanese kana and kanji
     // and Traditional characters read best in their own Windows UI fonts.
     // Korean uses Windows' Hangul UI font instead of Simplified Chinese glyph fallback.
+    // Segoe UI for Latin text (Windows' own UI face); the CJK languages keep the
+    // fonts they read best in.
     readonly property string fontUi: Qt.uiLanguage === "ja" ? "Yu Gothic UI"
                                    : Qt.uiLanguage === "ko" ? "Malgun Gothic"
-                                   : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI" : "Noto Sans SC"
+                                   : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI"
+                                   : Qt.uiLanguage === "zh" || Qt.uiLanguage === "zh-CN" ? "Noto Sans SC" : "Segoe UI"
     readonly property var axesDemiBold: ({ "wght": 600 })
-    // 500: the design's .seek .peek time strip is `font: 500 11px/1 var(--f-mono)`.
-    // Same reason as DemiBold - 600 lands on a thin instance, so the axis is set
-    // explicitly rather than left to font.weight.
     readonly property var axesMedium: ({ "wght": 500 })
-    readonly property string fontMono: "Consolas"
+    readonly property string fontMono: "Cascadia Mono"
     readonly property real fsEyebrow: 11
-    readonly property real fsSmall: 11.5
-    readonly property real fsBody: 12.5
+    readonly property real fsSmall: 12
+    readonly property real fsBody: 13
     readonly property real fsH3: 15
     readonly property real fsH2: 18
-    readonly property real fsH1: 26
+    readonly property real fsH1: 28
 
     // --- component metrics from the CSS -----------------------------------
-    readonly property int ctlHeight: 32      // .btn / .pill
+    readonly property int ctlHeight: 34      // buttons and pills
     readonly property int rowMinHeight: 38   // .row
     readonly property int switchWidth: 34    // .sw
     readonly property int switchHeight: 20
-    readonly property int switchKnob: 14
-    readonly property int sliderKnob: 13
+    readonly property int switchKnob: 16
+    readonly property int sliderKnob: 14
     readonly property int tagHeight: 20
     readonly property int dialogWidth: 640
     readonly property int popoverMinWidth: 220

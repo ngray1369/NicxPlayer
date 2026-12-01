@@ -97,6 +97,11 @@ void rememberVfgFault(const std::filesystem::path& file) {
     const auto handle=CreateFileW(file.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(handle!=INVALID_HANDLE_VALUE)CloseHandle(handle);
 }
+void forgetVfgFault(const std::filesystem::path& file) {
+    if(file.empty())return;
+    std::error_code ec;
+    std::filesystem::remove(file,ec);
+}
 void logFrameFlow(const diagnostics::FrameFlowMetrics& m,const char* state){
     const auto& c=m.counters;const auto& id=m.latest;
     if(c.xessSdkPresented)veyra::log::info("provider-flow",std::format("state={} session={} revision={} sdkPresented={} sdkGenerated={} sdkSubmitFps={:.2f} measurement=provider-report-not-scanout",state,id.sessionId,id.frame.settingsRevision,c.xessSdkPresented,c.xessSdkGenerated,m.xessSdkSubmitFps));
@@ -2323,6 +2328,18 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                     const bool preserveWorkingFg=previous.multiplier>1&&requested.multiplier>1&&
                         (previous.frameGenerationBackend!=requested.frameGenerationBackend||previous.multiplier!=requested.multiplier||previous.vfgQuality!=requested.vfgQuality||previous.vfgAutoRegulate!=requested.vfgAutoRegulate);
                     const bool preserveWorkingNr=previous.nr&&requested.nr&&previous.nrRuntime!=requested.nrRuntime;
+                    // An explicit pick of a Medium-using VFG tier is the user's choice:
+                    // the remembered Ada Medium fault (possibly from an older session)
+                    // must not silently turn it into Low. Medium runs in its own CUDA
+                    // context; a repeated fault still falls back to Low with the
+                    // warning and records the fault again (retryVfgLow / rememberVfg).
+                    if(avoidVfgMedium&&usesVfgMedium(requested)&&
+                       (previous.vfgQuality!=requested.vfgQuality||previous.vfgAutoRegulate!=requested.vfgAutoRegulate||
+                        previous.frameGenerationBackend!=requested.frameGenerationBackend||previous.multiplier<=1)){
+                        avoidVfgMedium=false;
+                        forgetVfgFault(vfgFaultFile);
+                        veyra::log::info("vfg",std::format("explicit VFG quality={} autoRegulate={}: cleared remembered Ada Medium fault; retrying Medium",requested.vfgQuality,requested.vfgAutoRegulate));
+                    }
                     if(accepted&&rebuild){
                         if(!presenter->prepareGraphChange()){finishReset(diagnostics::ResetOutcome::Failed);status(L"设置切换呈现排空失败，已停止",true);break;}
                         bool reused=false;
@@ -3283,6 +3300,13 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                         const auto deadline=liveTimeline.deadline(lastGenerated);
                         const bool admitted=!held&&fgBudget.admitBy(deadline,earliest);
                         if(adjustPhase&&!admitted)pairLatency.observe(now,neededPhase);
+                        // While warming, adjustPhase cannot raise the phase and a skipped
+                        // pair keeps the next one warming. A phase learned on cheap FG
+                        // right before a scene cut then leaves every deadline already
+                        // past: FG stays rejected until a settings change (field log
+                        // 2026-11-30, 1080p30 VFG 2X: 17381 pairs, -13.6 ms). Re-seed to
+                        // the start-of-session phase; the normal floor/decay relearns it.
+                        if(marginPair&&warmingHistory&&!admitted&&deadline<now)pairLatency.reset();
                         logAdmission(batch,now,deadline,elapsed,presentP95,admitted,warmingHistory,pairAnchoredLive?(isStream?"decoded-pair":"capture-pair"):"continuous");
                         auto decision=admitted?pipeline::EnhanceGraph::FgDecision::Evaluate:pipeline::EnhanceGraph::FgDecision::Skip;
                         if(smoothTransportAnchor&&options.settings.vfgAutoRegulate&&previewFgMultiplier==2&&!warmingHistory&&graph->vfgFastReady()){

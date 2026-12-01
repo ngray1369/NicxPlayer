@@ -1,17 +1,21 @@
-// 首页, rebuilt from the design (pages-a.js PAGES.home + pages.css .home).
+// 首页 for nicx (2026-12-01; mockup artboard "Home"): a title, one wide card per
+// source (the capture card in this build) with Format… and Start, a row of quiet
+// shortcuts (recordings, screenshots, the capture guide), recent files when the
+// file feature is on, and the keys worth remembering at the foot.
 //
-// The design is: a large logo, a two-line greeting, a 4-up grid of source cards
-// (164x124 each), a "continue last capture" row, and a row of recent chips.
-// The logo in the dock returns here; there is no other home affordance.
+// The page API Main.qml and the onboarding tour use is unchanged: captureCard(),
+// sourceViewport, onboardingEntry, wordmarkItem / introHold and requestSponsor.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Effects
 
 VPage {
     id: root
     signal requestPage(string page)
     signal requestOnboarding()
+    signal requestSponsor()
+    signal requestGuide()
+    signal requestLibrary(string kind)   // "clips" or "shots": the Library page
     readonly property Item onboardingEntry: guideEntry
     readonly property alias sourceViewport: homeScroll
     readonly property bool compact: height < 500
@@ -22,12 +26,14 @@ VPage {
         }
         return null
     }
-    // The coffee line under the title: Main opens 设置 → 赞助作者.
-    signal requestSponsor()
-    // Main.qml keeps the dusk wordmark hidden while the startup intro (DuskIntro.qml) flies a
-    // copy of it in, and aims that copy at this item.
+    // The old startup intro aimed at a wordmark here; nicx has no intro, the item stays
+    // so Main.qml's reference resolves.
     property bool introHold: false
     readonly property Item wordmarkItem: wordmark
+    Item { id: wordmark; width: 0; height: 0 }
+
+    readonly property real columnWidth: Math.min(820, root.width - 48)
+    readonly property var last: veyra.lastSource
 
     Flickable {
         id: homeScroll
@@ -35,10 +41,10 @@ VPage {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: guideRow.top
+        anchors.bottom: keysRow.top
         anchors.bottomMargin: 8
         contentWidth: width
-        contentHeight: Math.max(height, homeContent.implicitHeight + 24)
+        contentHeight: Math.max(height, homeContent.implicitHeight + 64)
         flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
         clip: true
@@ -48,460 +54,342 @@ VPage {
     ColumnLayout {
         id: homeContent
         parent: homeScroll.contentItem
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(root.compact ? 8 : 12, Math.round((homeScroll.height - height) / 2))
-        spacing: root.compact ? 8 : 24
+        x: Math.round((homeScroll.width - width) / 2)
+        y: root.compact ? 16 : 56
+        width: root.columnWidth
+        spacing: root.compact ? 20 : 36
 
-        // .home .mark: 128px wide, drop-shadow(0 0 20px rgba(255,255,255,.35)) and the
-        // 4.5s "breathe" loop: at 50% the glow is 30px at .55 and the mark scales 1.02.
-        // MultiEffect blur is 0..1 of blurMax (32px): 20px = .625, 30px = .94.
-        // The layer is padded 40px on every side so the glow has room (a layer on the
-        // bare image clips the shadow to the image's own bounds). Negative margins
-        // keep the layout the same as a plain 128px image.
-        Item {
-            id: mark
-            visible: !Theme.dusk
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: -40
-            Layout.bottomMargin: -40
-            implicitWidth: logoImg.implicitWidth + 80
-            implicitHeight: logoImg.implicitHeight + 80
-            property real breath: 0
-            scale: 1 + 0.02 * breath
-            // Only while the home page shows: running behind other pages it redrew the whole
-            // window every vsync during playback (~300 presents/s on a 320 Hz screen), which
-            // cost GPU time and kept OBS game capture on the UI instead of the video.
-            SequentialAnimation on breath {
-                running: !Theme.reduced && mark.visible
-                loops: Animation.Infinite
-                NumberAnimation { to: 1; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-            }
-            Image {
-                id: logoImg
-                anchors.centerIn: parent
-                source: Theme.logoImage
-                sourceSize.width: root.compact ? 42 : 128
-                fillMode: Image.PreserveAspectFit
-            }
-            // A sibling MultiEffect, not layer.effect: Qt recreates a layer's effect item on
-            // a screen DPI change while it walks the parent's children, and the walk then touched
-            // the deleted item (crash moving the window to a 200 % monitor, field 2026-10-01).
-            MultiEffect {
-                source: logoImg
-                anchors.fill: logoImg
-                shadowEnabled: true
-                // The dusk logo carries its own neon glow; the breath adds a pink one to it.
-                shadowColor: Theme.dusk ? "#F396CE" : "#FFFFFF"
-                shadowHorizontalOffset: 0
-                shadowVerticalOffset: 0
-                blurMax: 64
-                shadowBlur: 0.625 + 0.3125 * mark.breath
-                shadowOpacity: (Theme.dusk ? 0.22 : 0.35) + 0.2 * mark.breath
-            }
-        }
-
-        // 日落: the user's wordmark (tools/qt_probe/make-wordmark-dusk.py) in place of the gamepad
-        // and the title, a baked glow breathing behind it (the software scene graph draws no
-        // MultiEffect). 0.24 of the page height, 130..210 px, so short windows keep the cards.
-        Item {
-            id: duskMark
-            visible: Theme.dusk
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: wordmark.width
-            implicitHeight: wordmark.height
-            property real breath: 0
-            // Only while it shows, as the gamepad's breath (see above).
-            SequentialAnimation on breath {
-                running: !Theme.reduced && duskMark.visible && !root.introHold
-                loops: Animation.Infinite
-                NumberAnimation { to: 1; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-            }
-            Image {
-                // wordmark-dusk-glow.png is the wordmark's box grown by 186/1164 of its width.
-                readonly property real pad: wordmark.width * 186 / 1164
-                x: -pad
-                y: -pad
-                width: wordmark.width + 2 * pad
-                height: wordmark.height + 2 * pad
-                source: "wordmark-dusk-glow.png"
-                opacity: root.introHold ? 0 : 0.16 + 0.14 * duskMark.breath
-            }
-            Image {
-                id: wordmark
-                objectName: "home-wordmark"
-                height: Math.round(root.compact ? Math.min(90, root.height * 0.15)
-                                               : Math.max(130, Math.min(210, root.height * 0.24)))
-                width: Math.round(height * 1164 / 969)
-                source: "wordmark-dusk.png"
-                sourceSize: Qt.size(width, height)
-                opacity: root.introHold ? 0 : 1
-            }
-        }
-
-        // .hello: .h1 plus a muted line. The line asks for a coffee; the whole of it
-        // opens the sponsor section of 设置.
+        // Title and one line under it.
         ColumnLayout {
             id: hello
-            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
             spacing: 6
             Text {
-                Layout.alignment: Qt.AlignHCenter
-                visible: !Theme.dusk                    // the dusk wordmark says it
-                text: "Veyra NR Video"
+                text: qsTr("开始采集")
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsH1
                 font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                font.letterSpacing: -0.6
             }
-            Item {
-                id: sponsorLine
-                objectName: "home-sponsor"
-                Layout.alignment: Qt.AlignHCenter
-                implicitWidth: sponsorRow.implicitWidth
-                implicitHeight: sponsorRow.implicitHeight
-                Row {
-                    id: sponsorRow
-                    spacing: 5
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("本软件开源免费，如果对你有帮助，你可以 →")
-                        color: sponsorHover.hovered ? Theme.t1 : Theme.t2
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                    }
-                    VIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "coffee"
-                        size: 14
-                        color: Theme.accent
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("请作者喝杯咖啡")
-                        color: Theme.accent
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                        font.weight: Font.Medium
-                        font.underline: sponsorHover.hovered
-                    }
-                }
-                HoverHandler { id: sponsorHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler {
-                    onTapped: {
-                        veyra.logUi("ui-sponsor", "home link")
-                        root.requestSponsor()
-                    }
-                }
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("继续上次，或选择其他来源。")
+                color: Theme.t2
+                font.family: Theme.fontUi
+                font.pixelSize: 14
+                wrapMode: Text.Wrap
             }
         }
 
-        VButton {
-            objectName: "home-playlist"
-            Layout.alignment: Qt.AlignHCenter
-            text: qsTr("播放列表 · 导入文件夹"); iconName: "list"
-            onClicked: veyra.showPlaylist()
-        }
-
-        // .srcgrid: 164px cards, gap 12. Six cards since PC and Xbox streaming (1044 wide,
-        // fits a 1280 window); a narrower window wraps them onto a second row.
-        Flow {
-            id: srcGrid
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(1044, root.width - 48)
-            spacing: root.compact ? 8 : 12
-            readonly property int cardWidth: root.compact
-                ? Math.max(1, Math.min(164, Math.floor((Layout.preferredWidth - 5 * spacing) / 6))) : 164
-            readonly property int cardHeight: root.compact ? 80 : 124
-            // Subtitles name what is really there: the device of the last capture
-            // session and the saved PS5 host; generic wording when there is none.
-            // Only the subtitle follows the live state. The cards themselves are a fixed
-            // list: when the whole array was one binding, every Xbox / PC state change
-            // (polling after sign-in) destroyed and rebuilt all six cards, and a click
-            // landing during the rebuild was lost (field report 2026-10-02).
-            function cardSub(act) {
-                switch (act) {
-                case "file": return qsTr("MP4 · MKV · 图片")
-                case "capture": return veyra.hasCaptureSession ? veyra.captureSessionSummary.split(" · ")[0] : qsTr("HDMI 采集设备")
-                case "ps5": return veyra.remotePlayHost.length > 0 ? qsTr("已保存主机 ") + veyra.remotePlayHost : qsTr("局域网串流")
-                case "moonlight": return veyra.moonlight && veyra.moonlight.state.lastLabel ? veyra.moonlight.state.lastLabel : qsTr("Sunshine 主机")
-                case "xbox": return veyra.xbox && veyra.xbox.state.lastLabel ? veyra.xbox.state.lastLabel : qsTr("账号登录 · 实验")
-                default: return qsTr("窗口或显示器")
-                }
-            }
+        // One wide card per source. The capture card's Start resumes the last capture
+        // session when there is one, else opens the capture settings.
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 10
             Repeater {
                 id: sourceCards
                 model: [
-                    { glyph: "folder", title: qsTr("打开视频"), act: "file" },
                     { glyph: "video", title: qsTr("采集卡"), act: "capture" },
+                    { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" },
+                    { glyph: "folder", title: qsTr("打开视频"), act: "file" },
                     { glyph: "gamepad", title: qsTr("PS5 串流"), act: "ps5" },
                     { glyph: "cast", title: qsTr("PC 串流"), act: "moonlight" },
-                    { glyph: "gamepad", title: qsTr("Xbox 串流"), act: "xbox" },
-                    { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" }
-                ]
-                // The layout owns the slot's position, so the card inside it is free to
-                // move its own y for the hover lift (a y set on a layout child is
-                // overwritten); the entrance rise goes on the slot.
+                    { glyph: "gamepad", title: qsTr("Xbox 串流"), act: "xbox" }
+                ].filter(c => c.act === "capture"
+                    || (c.act === "file" && Theme.featureFiles)
+                    || (c.act === "screen" && Theme.featureScreen)
+                    || ((c.act === "ps5" || c.act === "moonlight" || c.act === "xbox") && Theme.featureStreaming))
                 delegate: Item {
                     id: slot
                     required property var modelData
                     required property int index
                     readonly property alias card: srcCard
-                    implicitWidth: srcGrid.cardWidth
-                    implicitHeight: srcGrid.cardHeight
-                    VRise { page: root; target: slot; d: 2 + slot.index }
-                  Rectangle {
-                    id: srcCard
-                    readonly property var modelData: slot.modelData
-                    // .srccard: 164x124, radius 14, content pinned top and bottom.
-                    width: slot.width
-                    height: slot.height
-                    radius: Theme.rCard
-                    color: cardHover.hovered ? Theme.card2 : Theme.card
-                    border.width: 1
-                    border.color: cardHover.hovered ? Theme.stroke2 : Theme.stroke
-                    // .srccard:hover { transform: translateY(-4px) }
-                    y: cardHover.hovered ? -4 : 0
-                    Behavior on y { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
-                    scale: cardTap.pressed ? 0.97 : 1.0
-                    Behavior on scale { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: root.compact ? 8 : 14
-                        spacing: 0
-                        Rectangle {
-                            // .srccard .ico: 34x34, radius 10, translucent plate.
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.06)
-                            VIcon {
-                                anchors.centerIn: parent
-                                name: modelData.glyph
-                            }
+                    Layout.fillWidth: true
+                    implicitHeight: srcCard.height
+                    function subtitle() {
+                        switch (modelData.act) {
+                        case "capture": return veyra.hasCaptureSession ? veyra.captureSessionSummary : qsTr("HDMI 采集设备")
+                        case "file": return qsTr("MP4 · MKV · 图片")
+                        case "ps5": return veyra.remotePlayHost.length > 0 ? qsTr("已保存主机 ") + veyra.remotePlayHost : qsTr("局域网串流")
+                        case "moonlight": return veyra.moonlight && veyra.moonlight.state.lastLabel ? veyra.moonlight.state.lastLabel : qsTr("Sunshine 主机")
+                        case "xbox": return veyra.xbox && veyra.xbox.state.lastLabel ? veyra.xbox.state.lastLabel : qsTr("账号登录 · 实验")
+                        default: return qsTr("窗口或显示器")
                         }
-                        Item { Layout.fillHeight: true }
-                        ColumnLayout {
-                            spacing: 3
-                            Text {
+                    }
+                    function open() {
+                        veyra.logUi("ui-source", "home card act=" + modelData.act)
+                        switch (modelData.act) {
+                        case "file": veyra.openFileDialog(); break
+                        case "capture": veyra.openCaptureDialog(); break
+                        case "ps5": veyra.openPs5Dialog(); break
+                        case "moonlight": veyra.openMoonlightDialog(); break
+                        case "xbox": veyra.openXboxDialog(); break
+                        case "screen": veyra.openScreenCaptureDialog(); break
+                        }
+                    }
+                    readonly property bool resumable: root.last.kind === modelData.act
+                    VRise { page: root; target: slot; d: 1 + slot.index }
+                    Rectangle {
+                        id: srcCard
+                        readonly property var modelData: slot.modelData
+                        width: slot.width
+                        height: root.compact ? 64 : 84
+                        radius: Theme.rCard
+                        color: cardHover.hovered ? Theme.card2 : Theme.card
+                        border.width: 1
+                        border.color: cardHover.hovered ? Theme.stroke2 : Theme.stroke
+                        Behavior on color { ColorAnimation { duration: Theme.d(120) } }
+                        HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: slot.open() }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: root.compact ? 12 : 20
+                            anchors.rightMargin: root.compact ? 12 : 20
+                            spacing: 16
+                            Rectangle {
+                                implicitWidth: 44; implicitHeight: 44
+                                radius: 10
+                                color: Theme.card2
+                                border.width: 1
+                                border.color: Theme.stroke2
+                                VIcon { anchors.centerIn: parent; name: slot.modelData.glyph; size: 20; color: Theme.t1 }
+                            }
+                            ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
+                                spacing: 3
+                                Text {
+                                    id: sourceTitle
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: slot.modelData.title
+                                    color: Theme.t1
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 15
+                                    font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                                }
+                                Text {
+                                    id: sourceSubtitle
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: slot.subtitle()
+                                    color: Theme.t2
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: Theme.fsBody
+                                }
+                            }
+                            VTag {
+                                visible: Theme.featureStreaming && slot.modelData.act === "capture" && veyra.ps5Control.enabled === true
+                                text: qsTr("PS5 手柄")
+                                kind: "acc"
+                            }
+                            VButton {
+                                objectName: "home-format-" + slot.modelData.act
+                                visible: slot.modelData.act === "capture"
+                                text: qsTr("格式…")
+                                onClicked: veyra.openCaptureDialog()
+                            }
+                            VButton {
+                                objectName: "home-start-" + slot.modelData.act
+                                text: qsTr("开始")
+                                primary: true
+                                onClicked: slot.resumable ? veyra.resumeLastSource() : slot.open()
+                            }
+                        }
+                        ToolTip.visible: cardHover.hovered && (sourceTitle.truncated || sourceSubtitle.truncated)
+                        ToolTip.text: sourceTitle.text + " · " + sourceSubtitle.text
+                    }
+                }
+            }
+        }
+
+        // Quiet shortcuts: where the files go, and the guide.
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            VEyebrow { text: qsTr("快捷入口") }
+            GridLayout {
+                id: quickGrid
+                Layout.fillWidth: true
+                columns: Math.max(1, Math.min(3, Math.floor((root.columnWidth + 12) / 232)))
+                columnSpacing: 12
+                rowSpacing: 12
+                Repeater {
+                    model: [
+                        { glyph: "film", title: qsTr("录像"), sub: qsTr("录制和即时回放的文件"), act: "recordings" },
+                        { glyph: "camera", title: qsTr("截图", "folder"), sub: qsTr("浏览保存的截图"), act: "screenshots" },
+                        { glyph: "info", title: qsTr("采集指南"), sub: qsTr("格式与补帧建议"), act: "guide" }
+                    ]
+                    delegate: Rectangle {
+                        id: quick
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 88
+                        radius: Theme.rCard
+                        color: quickHover.hovered ? Theme.card : "#0F0F11"
+                        border.width: 1
+                        border.color: Theme.stroke
+                        Behavior on color { ColorAnimation { duration: Theme.d(120) } }
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            spacing: 0
+                            VIcon { name: quick.modelData.glyph; size: 18; color: Theme.t2 }
+                            Item { Layout.fillHeight: true }
+                            Text {
+                                Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                id: sourceTitle
-                                text: modelData.title
+                                text: quick.modelData.title
                                 color: Theme.t1
                                 font.family: Theme.fontUi
-                                font.pixelSize: Theme.fsBody
+                                font.pixelSize: 14
                                 font.weight: Font.Medium
                             }
                             Text {
                                 Layout.fillWidth: true
-                                Layout.minimumWidth: 0
                                 elide: Text.ElideRight
-                                id: sourceSubtitle
-                                text: srcGrid.cardSub(modelData.act)
+                                text: quick.modelData.sub
                                 color: Theme.t3
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsSmall
                             }
                         }
-                    }
-                    // PS5 手柄控制 is switched on for the capture card.
-                    VTag {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: 12
-                        visible: modelData.act === "capture" && veyra.ps5Control.enabled === true
-                        text: qsTr("PS5 手柄")
-                        kind: "acc"
-                    }
-                    HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
-                    ToolTip.visible: cardHover.hovered && (sourceTitle.truncated || sourceSubtitle.truncated)
-                    ToolTip.text: sourceTitle.text + " · " + sourceSubtitle.text
-                    TapHandler {
-                        id: cardTap
-                        onTapped: {
-                            veyra.logUi("ui-source", "home card act=" + modelData.act)
-                            switch (modelData.act) {
-                            case "file": veyra.openFileDialog(); break
-                            case "capture": veyra.openCaptureDialog(); break
-                            case "ps5": veyra.openPs5Dialog(); break
-                            case "moonlight": veyra.openMoonlightDialog(); break
-                            case "xbox": veyra.openXboxDialog(); break
-                            case "screen": veyra.openScreenCaptureDialog(); break
+                        HoverHandler { id: quickHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: {
+                                if (quick.modelData.act === "recordings") root.requestLibrary("clips")
+                                else if (quick.modelData.act === "screenshots") root.requestLibrary("shots")
+                                else root.requestGuide()
                             }
                         }
                     }
-                  }
                 }
             }
         }
 
         VButton {
             objectName: "home-network"
-            Layout.alignment: Qt.AlignHCenter
+            visible: Theme.featureFiles
             text: qsTr("播放地址…")
             iconName: "cast"
             onClicked: veyra.openNetworkDialog()
         }
+        VButton {
+            objectName: "home-playlist"
+            visible: Theme.featureFiles
+            text: qsTr("播放列表 · 导入文件夹"); iconName: "list"
+            onClicked: veyra.showPlaylist()
+        }
 
-        // .resume: 692 wide, an accent-tinted gradient plate, shown only when a
-        // capture session was actually used before. Nothing invented: the text is
-        // the recorded session, and the row is absent when there is none.
-        Rectangle {
-            id: resume
-            objectName: "home-resume"
-            Layout.alignment: Qt.AlignHCenter
-            // The last source actually used: capture card, PS5 or screen capture.
-            readonly property var last: veyra.lastSource
-            visible: last.kind !== undefined
-            implicitWidth: srcGrid.width
-            implicitHeight: 54
-            radius: 14
-            border.width: 1
-            border.color: Theme.stroke
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.accentSoft }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.03) }
-            }
+        // Recent files (file feature only): a plain list, dimmed when the file is gone.
+        ColumnLayout {
+            id: recentBlock
+            Layout.fillWidth: true
+            visible: Theme.featureFiles && veyra.recentFiles.length > 0
+            spacing: 0
             RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 10
-                spacing: 14
-                Rectangle {
-                    implicitWidth: 34; implicitHeight: 34; radius: 10
-                    color: Theme.accentSoft
-                    VIcon {
-                        anchors.centerIn: parent
-                        name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "gamepad"
-                        color: Theme.accent
-                    }
+                Layout.fillWidth: true
+                Layout.bottomMargin: 6
+                VEyebrow { text: qsTr("最近"); Layout.fillWidth: true }
+                VButton {
+                    id: clearRecent
+                    objectName: "home-clear-recent"
+                    text: qsTr("清空")
+                    ghost: true
+                    tip: qsTr("只清空这个列表，不会删除文件。")
+                    onClicked: clearRecentConfirm.open()
                 }
-                ColumnLayout {
+            }
+            Repeater {
+                model: veyra.recentFiles
+                delegate: Rectangle {
+                    id: recentRow
+                    required property var modelData
                     Layout.fillWidth: true
-                    spacing: 2
+                    implicitHeight: 40
+                    color: rowHover.hovered && modelData.exists ? Theme.card : "transparent"
+                    radius: 6
+                    opacity: modelData.exists ? 1 : 0.45
+                    Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.stroke }
                     Text {
-                        text: qsTr("继续上次")
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideMiddle
+                        text: recentRow.modelData.label
                         color: Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
-                        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                     }
-                    Text {
-                        Layout.fillWidth: true
-                        text: resume.last.summary || ""
-                        color: Theme.t2
-                        font.family: Theme.fontUi
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                }
-                VButton {
-                    text: qsTr("开始")
-                    iconName: "play"
-                    primary: true
-                    onClicked: veyra.resumeLastSource()
+                    HoverHandler { id: rowHover; cursorShape: recentRow.modelData.exists ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    TapHandler { onTapped: if (recentRow.modelData.exists) veyra.openPath(recentRow.modelData.path) }
                 }
             }
         }
+    }
 
-        // .recent: 692 wide, left-aligned, wrapping; "最近" in --v-t3 then 28px chips
-        // with a film/image icon. Present only when there are recent files; a chip
-        // whose file is gone is dimmed and does nothing (clicking it cannot open it).
-        // Custom: a "清空" action sits at the right edge of this block, so it lines up
-        // with 继续上次's "开始" button above it, and it wears the same primary button.
-        // Anchored Item rather than a layout: the chips' own width is what a layout
-        // would use for its implicit size, and the long file names then widened the
-        // whole column and pushed the button out of line.
-        // It confirms first, because the list is a convenience the user may still want.
-        Item {
-            id: recentBlock
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: srcGrid.width
-            implicitHeight: recent.height
-            Layout.preferredHeight: implicitHeight
-            visible: veyra.recentFiles.length > 0
-            Flow {
-                id: recent
-                anchors.left: parent.left
-                anchors.right: clearRecent.left
-                anchors.rightMargin: 12
-                anchors.top: parent.top
+    // The keys worth knowing, at the foot of the page.
+    Row {
+        id: keysRow
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Math.max(24, Math.round((root.width - root.columnWidth) / 2))
+        anchors.bottomMargin: 20
+        spacing: 8
+        Repeater {
+            model: [
+                { key: veyra.shortcuts.map || "", label: qsTr("GTA 6 地图") },
+                { key: veyra.shortcuts.record || "", label: qsTr("录制") },
+                { key: veyra.shortcuts.replay || "", label: qsTr("保存回放") },
+                { key: veyra.shortcuts.screenshot || "", label: qsTr("截图") }
+            ].filter(k => k.key.length > 0)
+            delegate: Row {
+                required property var modelData
+                required property int index
                 spacing: 8
                 Text {
-                    height: 28
-                    verticalAlignment: Text.AlignVCenter
-                    text: qsTr("最近")
+                    visible: index > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "·"
+                    color: Theme.stroke2
+                    font.pixelSize: Theme.fsSmall
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: keyText.implicitWidth + 12
+                    height: 20
+                    radius: 4
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Theme.stroke2
+                    Text {
+                        id: keyText
+                        anchors.centerIn: parent
+                        text: modelData.key
+                        color: Theme.t1
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.label
                     color: Theme.t3
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fsSmall
                 }
-                Repeater {
-                    model: veyra.recentFiles
-                    delegate: Rectangle {
-                        id: chip
-                        required property var modelData
-                        readonly property bool isImage: /\.(png|jpe?g|bmp|webp|tiff?)$/i.test(modelData.path)
-                    width: Math.min(recent.width, chipRow.implicitWidth + 22)
-                    height: 28
-                    radius: 99
-                    opacity: modelData.exists ? 1 : 0.45
-                    color: chipHover.hovered && modelData.exists ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04)
-                    border.width: 1
-                    border.color: Theme.stroke
-                    RowLayout {
-                        id: chipRow
-                        anchors.fill: parent
-                        anchors.leftMargin: 11
-                        anchors.rightMargin: 11
-                        spacing: 7
-                        VIcon {
-                            name: chip.isImage ? "image" : "film"
-                            size: 14
-                            color: chipText.color
-                        }
-                        Text {
-                            id: chipText
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            elide: Text.ElideMiddle
-                            text: modelData.label
-                            color: chipHover.hovered && modelData.exists ? Theme.t1 : Theme.t2
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                        }
-                    }
-                    ToolTip.visible: chipHover.hovered && (!modelData.exists || chipText.truncated)
-                    ToolTip.text: modelData.exists ? modelData.label : qsTr("文件已不存在")
-                    HoverHandler { id: chipHover; cursorShape: modelData.exists ? Qt.PointingHandCursor : Qt.ArrowCursor }
-                    TapHandler { onTapped: if (modelData.exists) veyra.openPath(modelData.path) }
-                }
-            }
-            }
-            VButton {
-                id: clearRecent
-                objectName: "home-clear-recent"
-                // Same right inset as the resume card's own row (10), so this button's
-                // right edge lands exactly on 开始's.
-                anchors.right: parent.right
-                anchors.rightMargin: 10
-                anchors.top: parent.top
-                text: qsTr("清空")
-                iconName: "trash"
-                primary: true
-                tip: qsTr("只清空这个列表，不会删除文件。")
-                onClicked: clearRecentConfirm.open()
             }
         }
     }
 
     Row {
         id: guideRow
-        anchors.left: parent.left
+        // The tour walks through the file and streaming sources this build removes.
+        visible: Theme.featureFiles && Theme.featureStreaming
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 16
         spacing: 4
@@ -532,15 +420,8 @@ VPage {
         }
     }
 
-    // [data-in] entrance order from pages-a.js (the source cards rise from their delegate, --d 2-5).
-    VRise { target: mark; d: 0 }
-    VRise { target: hello; d: 1 }
-    VRise { target: resume; d: 6 }
-    VRise { target: recent; d: 7 }
+    VRise { target: hello; d: 0 }
 
-    // Custom: clearing the home page's recent list. It only drops the history (the
-    // files stay on disk), so the question says so, and the accept button repeats
-    // the action word from the button that opened it.
     VConfirm {
         id: clearRecentConfirm
         objectName: "home-clear-recent-confirm"

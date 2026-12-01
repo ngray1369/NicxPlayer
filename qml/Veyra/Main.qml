@@ -30,7 +30,7 @@ Window {
     // window opaque as well, including while its first frame is being produced.
     color: typeof vySoftwareUi !== "undefined" && vySoftwareUi ? (cinema ? Theme.videoBlack : Theme.bgOuter) : "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Veyra " + veyra.version
+    title: Theme.brandName
 
     // Page ids match the prototype's PAGES keys so a design screenshot and an
     // app screenshot can be compared under the same name.
@@ -40,8 +40,14 @@ Window {
     property real nodeVideoHeight: 330
     // Every navigation goes through here: "专业" means the node page while the
     // node configuration is active, so the dock never drops into the list UI.
+    // Pages with no picture of their own (the video window is hidden there).
+    function plainPage(p) { return p === "home" || p === "set" || p === "lib" }
     function goPageTarget(p) { return p === "pro" && veyra.nodeMode === 1 ? "node" : p }
-    function goPage(p) { page = goPageTarget(p) }
+    function goPage(p) {
+        const target = goPageTarget(p)
+        if (target === "exp" && !Theme.featureExport) return   // capture-only build: no export page
+        page = target
+    }
     // 设置 → 赞助作者, from the home page's coffee line.
     function showSponsor() {
         settingsPage.section = "sponsor"
@@ -51,6 +57,10 @@ Window {
     readonly property var test: typeof vyTest !== "undefined" ? vyTest : ({})
     readonly property real testAspect: test.aspect !== undefined ? test.aspect : 0
     readonly property bool cinema: page === "min"
+    // nicx top bar (NavBar.qml): on every page but Live and fullscreen. The pages
+    // sit below it; Live keeps the full window and the hover dock.
+    readonly property int barHeight: (!fullscreen && page !== "min") ? 48 : 0
+    onBarHeightChanged: videoHost.syncRect()
     // Maximized behaves like fullscreen for geometry: the screen owns the size,
     // so the cinema aspect rule must not fight the window manager.
     readonly property bool maximized: visibility === Window.Maximized
@@ -86,7 +96,15 @@ Window {
     // virtual desktop, wrong on multi-monitor setups).
     readonly property rect screenArea: veyra.screenAvailableAt(root.x + root.width / 2, root.y + 20)
     readonly property real maxPictureHeight: Math.max(200, root.screenArea.height - 46 - 16)
-    readonly property real pictureHeight: Math.min(Math.round(width / filmAspect), maxPictureHeight)
+    readonly property real pictureHeight: Math.min(Math.round((width - mapDock) / filmAspect), maxPictureHeight)
+    // Width the side-docked map takes from the right of the window (0 unless docked and open).
+    readonly property int mapDock: (typeof vyMap !== "undefined" && vyMap) ? vyMap.dockInset : 0
+    onMapDockChanged: {
+        veyra.logUi("ui-map", "dock " + mapDock + " cinema=" + cinema + " screenSized=" + screenSized + " visibility=" + visibility
+                    + " picture=" + Math.round(pictureHeight) + " height=" + height)
+        if (cinema && !screenSized && visibility === Window.Windowed && !fullRestorePending) height = Math.round(pictureHeight)
+        videoHost.syncRect()
+    }
     // The width a tall film took away, given back when a wider film fits again.
     property real widthBeforeNarrow: 0
 
@@ -168,7 +186,7 @@ Window {
         const prev = shownPage
         if (prev === page) return
         leavingPage = Theme.reduced || prev === "" || instantPage ? "" : prev
-        if (prev === "home" || prev === "set") videoHost.syncRect()
+        if (plainPage(prev)) videoHost.syncRect()
         if (leavingPage !== "") { leaveAnim.restart(); showTimer.restart() }
         else showPage(false)
     }
@@ -221,7 +239,7 @@ Window {
         width: videoHost.width
         height: videoHost.height
         active: root.shownPage === root.page && veyra.hasSource
-            && (previewHost !== null || (root.fullscreen && root.page !== "home" && root.page !== "set"))
+            && (previewHost !== null || (root.fullscreen && !root.plainPage(root.page)))
             && (veyra.aspectMode === 0 || veyra.aspectMode >= 4)
         pictureAspect: root.reportedAspect
         pixelRatio: root.Screen.devicePixelRatio
@@ -244,23 +262,25 @@ Window {
     // Where the picture sits, per page, computed from the design's own layout
     // numbers rather than read from a laid-out child. A child reports 0x0 on the
     // frame the user opens a file, and that once produced a 1x1 swapchain.
+    function offsetRect(r) { return { x: r.x, y: r.y + barHeight, width: r.width, height: r.height } }
     function videoRect() {
         // Fullscreen is a video-only viewport (AppShell): the picture is the screen
         // and the controls float above it in their own window (FullscreenBar).
-        if ((fullscreen || (maximized && page === "min")) && page !== "home" && page !== "set")
-            return { x: 0, y: 0, width: width, height: height }
+        if ((fullscreen || (maximized && page === "min")) && !plainPage(page))
+            return { x: 0, y: 0, width: width - mapDock, height: height }
         switch (page) {
         case "min":
-            // .min .stage: full width, height = the picture height.
-            return { x: 0, y: 0, width: width, height: Math.round(pictureHeight) }
+            // .min .stage: full width (less a docked map), height = the picture height.
+            return { x: 0, y: 0, width: width - mapDock, height: Math.round(pictureHeight) }
         case "pro":
             // Share the page's responsive header, transport and status dimensions.
             // A second fixed-height formula let the HWND cover the playback bar.
-            return proPage.videoViewport
+            // Page coordinates; the pages start below the nicx top bar.
+            return offsetRect(proPage.videoViewport)
         case "node":
-            return nodePage.videoViewport
+            return offsetRect(nodePage.videoViewport)
         case "exp":
-            return ExportLayout.calculate(width, height, exportPage.compactTab).video
+            return offsetRect(ExportLayout.calculate(width - mapDock, height - barHeight, exportPage.compactTab).video)
         default:
             return { x: 0, y: 0, width: 0, height: 0 }
         }
@@ -271,10 +291,12 @@ Window {
     Item {
         id: pages
         anchors.fill: parent
+        anchors.topMargin: root.barHeight
+        anchors.rightMargin: root.mapDock
         // In fullscreen the picture covers the page, and the native video window
         // passes the pointer through: a hidden page control must not take a click
         // meant for the picture.
-        visible: !root.fullscreen || root.page === "home" || root.page === "set" || root.quickPanelShown
+        visible: !root.fullscreen || root.plainPage(root.page) || root.quickPanelShown
         // Each page is shown while current or while sinking out; the sinking one
         // takes no input (.page.leave { pointer-events: none }).
         HomePage {
@@ -283,6 +305,8 @@ Window {
             home: pages
             onRequestPage: p => root.goPage(p)
             onRequestSponsor: root.showSponsor()
+            onRequestGuide: dialogs.openCaptureGuide()
+            onRequestLibrary: k => { libraryPage.kind = k; root.goPage("lib") }
             onRequestOnboarding: if (root.page === "home" && dialogs.dialog === "") onboarding.start()
         }
         MinimalPage {
@@ -326,6 +350,7 @@ Window {
                 root.page = "pro"
             }
         }
+        LibraryPage { id: libraryPage; pageId: "lib"; home: pages; onRequestPage: p => root.goPage(p) }
         ExportPage { id: exportPage; pageId: "exp"; home: pages; onRequestPage: p => root.goPage(p) }
         SettingsPage {
             id: settingsPage
@@ -343,6 +368,7 @@ Window {
     DialogHost {
         id: dialogs
         anchors.fill: parent
+        anchors.rightMargin: root.mapDock   // dialogs centre beside a side-docked map
         onboardingActive: root.onboardingActive
         // The dialogs open the source through the bridge; show the picture.
         onStartPs5: if (root.page === "home") root.goPage("min")
@@ -394,10 +420,28 @@ Window {
         onClosed: if (root.page === "home" && dialogs.dialog === "") homePage.onboardingEntry.forceActiveFocus()
     }
 
-    // The dock floats above every page and retracts on its own.
+    NavBar {
+        id: navBar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 1
+        visible: root.barHeight > 0
+        currentPage: root.page === "node" ? "pro" : root.page
+        maximized: root.maximized
+        onRequestPage: p => root.goPage(p)
+        onRequestMinimize: root.showMinimized()
+        onRequestMaximize: root.toggleMaximized()
+        onRequestClose: root.close()
+        onRequestMove: root.startSystemMove()
+    }
+
+    // Live and fullscreen: the dock floats above the picture and retracts on its own.
     TopDock {
         id: dock
+        visible: root.barHeight === 0
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -root.mapDock / 2
         // The node page is the professional mode's node view.
         currentPage: root.page === "node" ? "pro" : root.page
         maximized: root.maximized || root.fullscreen
@@ -453,6 +497,7 @@ Window {
     // Drag and drop opens the file (AppShell WM_DROPFILES).
     DropArea {
         anchors.fill: parent
+        enabled: Theme.featureFiles   // capture-only build: no dropped files
         onDropped: drop => {
             if (!drop.hasUrls || drop.urls.length === 0) return
             drop.accept(Qt.CopyAction)
@@ -745,7 +790,7 @@ Window {
     // first and toggles the same switch.
     Shortcut {
         sequence: "Ctrl+Alt+Shift+S"
-        enabled: (veyra.moonlight && veyra.moonlight.state.streaming === true) || (veyra.xbox && veyra.xbox.state.streaming === true)
+        enabled: Theme.featureStreaming && ((veyra.moonlight && veyra.moonlight.state.streaming === true) || (veyra.xbox && veyra.xbox.state.streaming === true))
         onActivated: veyra.moonlightStatsVisible = !veyra.moonlightStatsVisible
     }
     StreamHud {
@@ -766,6 +811,7 @@ Window {
     FullscreenBar {
         id: fullBar
         owner: root
+        mapInset: root.mapDock
         // Windowed cinema: the pill straddles the picture edge (D1). It hides under
         // an open dialog, which lives in the main window below it.
         cinema: root.cinema && !root.fullscreen
@@ -844,9 +890,9 @@ Window {
     Shortcut { sequence: "Right"; onActivated: veyra.seekBy(5) }
     Shortcut { sequence: "Up"; enabled: !dialogs.captureGuideOpen; onActivated: veyra.volume = Math.min(veyra.maximumVolume, veyra.volume + 0.05) }
     Shortcut { sequence: "Down"; enabled: !dialogs.captureGuideOpen; onActivated: veyra.volume = Math.max(0, veyra.volume - 0.05) }
-    Shortcut { sequence: "Ctrl+O"; onActivated: veyra.openFileDialog() }
-    Shortcut { sequence: "Ctrl+U"; onActivated: veyra.openNetworkDialog() }
-    Shortcut { sequence: "Ctrl+E"; onActivated: root.page = "exp" }
+    Shortcut { sequence: "Ctrl+O"; enabled: Theme.featureFiles; onActivated: veyra.openFileDialog() }
+    Shortcut { sequence: "Ctrl+U"; enabled: Theme.featureFiles; onActivated: veyra.openNetworkDialog() }
+    Shortcut { sequence: "Ctrl+E"; enabled: Theme.featureExport; onActivated: root.goPage("exp") }
     Shortcut {
         sequence: veyra.shortcuts.lock
         enabled: root.fullscreen
@@ -854,21 +900,41 @@ Window {
     }
     // Subtitle keys, as in 1.4.4: B on/off, Z/X -/+50 ms (Shift: 1 s), T/Y cycle
     // the primary/secondary track.
-    Shortcut { sequence: "B"; onActivated: veyra.toggleSubtitles() }
-    Shortcut { sequence: "Z"; onActivated: veyra.nudgeSubtitle(-50) }
-    Shortcut { sequence: "Shift+Z"; onActivated: veyra.nudgeSubtitle(-1000) }
-    Shortcut { sequence: "X"; onActivated: veyra.nudgeSubtitle(50) }
-    Shortcut { sequence: "Shift+X"; onActivated: veyra.nudgeSubtitle(1000) }
-    Shortcut { sequence: "T"; onActivated: veyra.cycleSubtitle(false) }
-    Shortcut { sequence: "Y"; onActivated: veyra.cycleSubtitle(true) }
+    Shortcut { sequence: "B"; enabled: Theme.featureSubtitles; onActivated: veyra.toggleSubtitles() }
+    Shortcut { sequence: "Z"; enabled: Theme.featureSubtitles; onActivated: veyra.nudgeSubtitle(-50) }
+    Shortcut { sequence: "Shift+Z"; enabled: Theme.featureSubtitles; onActivated: veyra.nudgeSubtitle(-1000) }
+    Shortcut { sequence: "X"; enabled: Theme.featureSubtitles; onActivated: veyra.nudgeSubtitle(50) }
+    Shortcut { sequence: "Shift+X"; enabled: Theme.featureSubtitles; onActivated: veyra.nudgeSubtitle(1000) }
+    Shortcut { sequence: "T"; enabled: Theme.featureSubtitles; onActivated: veyra.cycleSubtitle(false) }
+    Shortcut { sequence: "Y"; enabled: Theme.featureSubtitles; onActivated: veyra.cycleSubtitle(true) }
+    // M toggles the GTA 6 Leonida map popup (Map Genie), same as the dock's map button
+    // (user request 2026-11-30). The key is a normal rebindable shortcut ("map", M by
+    // default, 2026-12-01); inside the popup the page handles the same key and Esc
+    // (MapPopup.cpp gets it through closeKey). No auto-repeat: a held key must not
+    // flicker it.
+    Shortcut {
+        sequence: veyra.shortcuts.map || ""
+        autoRepeat: false
+        enabled: !!veyra.shortcuts.map
+        onActivated: root.toggleMap()
+    }
+    Binding { target: typeof vyMap !== "undefined" ? vyMap : null; property: "closeKey"; value: veyra.shortcuts.map || ""; when: typeof vyMap !== "undefined" && !!vyMap }
+    // Side-docked map: it takes a strip on the right below the top bar, and the pages
+    // and the picture shrink to the rest of the window.
+    Binding { target: typeof vyMap !== "undefined" ? vyMap : null; property: "dockTop"; value: root.barHeight; when: typeof vyMap !== "undefined" && !!vyMap }
+    function toggleMap() {
+        if (typeof vyMap !== "undefined" && vyMap) vyMap.toggle()
+        else Qt.openUrlExternally("https://mapgenie.io/grand-theft-auto-6/maps/leonida")
+    }
 
     // Toasts: a refused edit, a finished export, a failed open.
     UpdateBanner {
         id: updateBanner
         z: 35
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 12 + root.barHeight   // below the nicx top bar
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -root.mapDock / 2
         width: Math.min(500, root.width - 32)
         onOpenRequested: {
             settingsPage.section = "about"
@@ -889,14 +955,19 @@ Window {
         property bool isError: false
         property bool isWarning: false
         property bool on: false
+        // nicx: a notice that names a saved clip or screenshot gets Open / Folder
+        // buttons, shows the file name instead of the whole path, and stays longer.
+        property string filePath: ""
+        readonly property string fileUrl: filePath.length ? "file:///" + encodeURI(filePath.replace(/\\/g, "/")).replace(/#/g, "%23") : ""
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -root.mapDock / 2
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 12 + root.barHeight   // below the nicx top bar
         // Over the picture: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: 9
-        width: Math.min(toastText.implicitWidth + 24 + 2, root.width - 48)
-        height: toastText.implicitHeight + 14 + 2
+        width: Math.min(toastText.implicitWidth + (toastActions.visible ? toastActions.width + 14 : 0) + 24 + 2, root.width - root.mapDock - 48)
+        height: Math.max(toastText.implicitHeight, toastActions.visible ? toastActions.height : 0) + 14 + 2
         radius: 9
         color: toast.isError ? "#2A1414" : toast.isWarning ? "#302315" : "#132218"
         border.width: 1
@@ -908,23 +979,68 @@ Window {
             Behavior on y { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } } }
         Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
         function show(message, error, warning = false) {
+            const saved = error ? null : /[A-Za-z]:[\\\/][^\n]*?\.(png|jpe?g|jxr|bmp|mp4|mkv|mov)\b/i.exec(message)
+            toast.filePath = saved ? saved[0] : ""
+            if (saved) message = message.replace(saved[0], saved[0].split(/[\\/]/).pop())
             toast.message = message
             toast.isError = error
             toast.isWarning = warning
             toast.on = true
             toastTimer.restart()
         }
-        Timer { id: toastTimer; interval: toast.isWarning ? 6500 : 2600; onTriggered: toast.on = false }
+        Timer {
+            id: toastTimer
+            interval: toast.isWarning ? 6500 : toast.filePath.length ? 5500 : 2600
+            onTriggered: if (toastHover.hovered) restart(); else toast.on = false   // never pulled from under the pointer
+        }
+        HoverHandler { id: toastHover }
         Text {
             id: toastText
-            anchors.centerIn: parent
-            width: Math.min(implicitWidth, root.width - 72)
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 13
+            width: Math.min(implicitWidth, toast.width - 26 - (toastActions.visible ? toastActions.width + 14 : 0))
             text: toast.message
             color: toast.isError ? "#FFC9C9" : toast.isWarning ? "#FFE3B6" : "#BDF3D2"
             font.family: Theme.fontUi
             font.pixelSize: 12
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
+        }
+        Row {
+            id: toastActions
+            visible: toast.filePath.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            spacing: 4
+            Repeater {
+                model: [{ label: qsTr("打开"), folder: false }, { label: qsTr("文件夹"), folder: true }]
+                delegate: Rectangle {
+                    required property var modelData
+                    width: actionText.implicitWidth + 16
+                    height: 24
+                    radius: 6
+                    color: actionHover.hovered ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
+                    Text {
+                        id: actionText
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        color: "#E8FFF0"
+                        font.family: Theme.fontUi
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+                    HoverHandler { id: actionHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        onTapped: {
+                            const url = modelData.folder ? toast.fileUrl.substring(0, toast.fileUrl.lastIndexOf("/")) : toast.fileUrl
+                            Qt.openUrlExternally(url)
+                            toast.on = false
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -937,8 +1053,8 @@ Window {
         readonly property string product: kind === "nvidia" ? qsTr("NVIDIA 信息浮窗") : qsTr("游戏加加（GamePP）")
         title: kind === "rtss" ? qsTr("检测到 RTSS 屏显服务") : qsTr("检测到 %1").arg(product)
         text: kind === "rtss"
-              ? qsTr("检测到 RTSS 屏显服务正在运行。开启兼容绘制需重启 Veyra，重启后 OSD 仅显示在视频上。现在重启吗？当前播放或串流将停止。")
-              : qsTr("%1 正在运行。它会同时挂接界面和视频两个画面，可能让 Veyra 卡死；开启兼容绘制需重启 Veyra，重启后界面改用软件绘制，它只作用在视频上。现在重启吗？当前播放或串流将停止。").arg(product)
+              ? qsTr("检测到 RTSS 屏显服务正在运行。开启兼容绘制需重启 nicx，重启后 OSD 仅显示在视频上。现在重启吗？当前播放或串流将停止。")
+              : qsTr("%1 正在运行。它会同时挂接界面和视频两个画面，可能让 nicx 卡死；开启兼容绘制需重启 nicx，重启后界面改用软件绘制，它只作用在视频上。现在重启吗？当前播放或串流将停止。").arg(product)
         acceptText: qsTr("重启")
         rejectText: qsTr("稍后")
         onAccepted: veyra.restartForOverlayCompatibility()
@@ -1097,7 +1213,11 @@ Window {
         // override a test passes on the command line.
         if (veyra.initialPage.length > 0)
             root.page = veyra.initialPage === "pro" && veyra.nodeMode === 1 ? "node" : veyra.initialPage
-        if (root.test.tab !== undefined) proPage.tab = root.test.tab
+        // --tab clips|shots picks the Library's list; any other value is an Enhance tab.
+        if (root.test.tab === "clips" || root.test.tab === "shots") libraryPage.kind = root.test.tab
+        else if (root.test.tab !== undefined) proPage.tab = root.test.tab
+        if (root.test.section !== undefined) settingsPage.section = root.test.section
+        if (root.test.toast !== undefined) Qt.callLater(() => toast.show(root.test.toast, false))
         if (root.testAspect > 0) root.fitToFilm(root.testAspect)
         if (root.test.dialog !== undefined) dialogs.open(root.test.dialog)
         videoHost.syncRect()
@@ -1108,8 +1228,8 @@ Window {
         }
         if (root.test.menu !== undefined) testMenuTimer.start()
         if (root.test.fullBar !== undefined) testFullTimer.start()
-        if ((veyra.preferences.palette || "dusk") !== "classic" && veyra.preferences.introAnimation !== false
-                && !veyra.reducedMotion && root.page === "home" && Object.keys(root.test).length === 0) {
+        // nicx (2026-12-01): no startup intro; the dusk animation belonged to the old brand.
+        if (false) {
             homePage.introHold = true
             introLoader.active = true
         }

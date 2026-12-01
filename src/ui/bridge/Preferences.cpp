@@ -53,7 +53,7 @@ void QmlPlayerBridge::setInitialPage(const QString& value) {
 QString QmlPlayerBridge::currentPage() const { return impl_->currentPage; }
 void QmlPlayerBridge::setCurrentPage(const QString& value) {
     impl_->currentPage = value;
-    static const QStringList remembered{"home", "min", "pro", "node", "set", "exp"};
+    static const QStringList remembered{"home", "min", "pro", "node", "set", "exp", "lib"};
     if (remembered.contains(value) && impl_->prefString("lastPage") != value) {
         impl_->prefs["lastPage"] = value == QLatin1String("node") ? QStringLiteral("pro") : value;
         impl_->savePrefs();
@@ -221,7 +221,9 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "subtitleSecondLanguage", "audioForceStereo", "captureAudioMonitor", "captureHdmiPassthrough", "holdCompare",
                                    "magewellLowLatency", "blackmagicNativeCapture", "captureShowAllFrameRates", "cinePillHidden", "exportStopsPlayback", "obsGameCapture", "autoResume", "fullscreenMemoryProtection", "prewarmEnhancement", "hdrFgCompatibility", "computeOnMonitorGpu", "deinterlace", "networkAutoReconnect",
                                    // 设置 → 外观 → 启动动画 / 启动音乐 / 剔除遮罩（2.1.9）
-                                   "introAnimation", "introMusic", "exclusionOverlay", "fullscreenFrameStats"};
+                                   "introAnimation", "introMusic", "exclusionOverlay", "fullscreenFrameStats",
+                                   // nicx (2026-12-01): 增强 page meter cards and processing order shown
+                                   "proMeters"};
     QVariant stored;
     if (ranges.contains(key)) {
         bool ok = false; const int n = value.toInt(&ok);
@@ -474,8 +476,8 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
             // there, the plain switch elsewhere (the NVIDIA choice is kept).
             if (engine::syncNvidiaLowLatencyQueue(impl_->presentation, nvidiaLowLatencyAvailable())) applyPresentation();
             if (impl_->snapshot.running)
-                emit notice(impl_->computeLuid ? tr("运算显卡已切换为「%1」，重新打开视频后生效").arg(impl_->computeGpuName)
-                                               : tr("运算显卡已恢复默认（性能最强的显卡），重新打开视频后生效"), false);
+                emit notice(impl_->computeLuid ? tr("运算显卡已切换为「%1」，重新开始采集后生效").arg(impl_->computeGpuName)
+                                               : tr("运算显卡已恢复默认（性能最强的显卡），重新开始采集后生效"), false);
         }
     }
 }
@@ -488,7 +490,7 @@ QVariantList QmlPlayerBridge::gpuMonitorChoices() const {
 QString QmlPlayerBridge::gpuMonitorName() const { return impl_->gpuMonitorName; }
 QString QmlPlayerBridge::computeGpuHint() const {
     if (!impl_->prefBool("computeOnMonitorGpu", false)) return tr("关闭时增强、补帧和导出用性能最强的显卡");
-    if (impl_->computeLuid) return tr("增强、补帧和导出都在「%1」上运行；切换后重新打开视频生效").arg(impl_->computeGpuName);
+    if (impl_->computeLuid) return tr("增强、补帧和录制都在「%1」上运行；切换后重新开始采集生效").arg(impl_->computeGpuName);
     return tr("上面选“自动”时仍用性能最强的显卡；选一块显卡后它也负责运算");
 }
 QString QmlPlayerBridge::uiLanguage() const { return i18n::current(); }
@@ -536,7 +538,8 @@ namespace {
 const QVariantMap& shortcutDefaults() {
     // Screenshot was Ctrl+S before 2026-10-27; saved custom keys are kept.
     static const QVariantMap d{{"playPause", "Space"}, {"fullscreen", "F"}, {"lock", "Ctrl+L"},
-                               {"hold", "V"}, {"screenshot", "F7"}, {"record", "F8"}, {"replay", "F9"}, {"fullscreenStats", "F10"}, {"toggleMode", "Tab"}};
+                               {"hold", "V"}, {"screenshot", "F7"}, {"record", "F8"}, {"replay", "F9"}, {"fullscreenStats", "F10"}, {"toggleMode", "Tab"},
+                               {"map", "M"}};   // nicx: GTA 6 map popup (MapPopup), rebindable since 2026-12-01
     return d;
 }
 }
@@ -787,7 +790,9 @@ QString QmlPlayerBridge::sourceFormatText() const {
     if (sourceKind() == QLatin1String("capture")) {
         for (const auto& f : impl_->captureFormatList)
             if (f.key == impl_->captureFormatKey) {
-                const QString label = uiText(f.label);
+                // The " [format N]" tag tells duplicate formats apart in the format
+                // list; in this one-line summary it is only noise.
+                const QString label = uiText(f.label).remove(QRegularExpression(QStringLiteral("\\s*\\[format \\d+\\]")));
                 const int dot = label.lastIndexOf(QString::fromUtf8("·"));
                 if (dot >= 0) parts << label.mid(dot + 1).trimmed();
                 break;
@@ -986,7 +991,7 @@ QString QmlPlayerBridge::captureSignalText() const {
 
 void QmlPlayerBridge::importPresetDialog() {
     const QString path = QFileDialog::getOpenFileName(nullptr, tr("导入预设"), QString(),
-                                                      tr("Veyra 预设 (*.vpreset);;所有文件 (*)"));
+                                                      tr("nicx 预设 (*.vpreset);;所有文件 (*)"));
     if (!path.isEmpty()) importPreset(path);
 }
 bool QmlPlayerBridge::importPreset(const QString& path) {
@@ -1004,7 +1009,7 @@ void QmlPlayerBridge::exportPresetDialog(int index) {
     if (index < 0 || size_t(index) >= entries.size()) return;
     const QString path = QFileDialog::getSaveFileName(nullptr, tr("导出预设"),
                                                       utf8Of(entries[size_t(index)].name) + QStringLiteral(".vpreset"),
-                                                      tr("Veyra 预设 (*.vpreset)"));
+                                                      tr("nicx 预设 (*.vpreset)"));
     if (!path.isEmpty()) exportPreset(index, path);
 }
 bool QmlPlayerBridge::exportPreset(int index, const QString& path) {
