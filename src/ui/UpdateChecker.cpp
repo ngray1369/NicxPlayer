@@ -19,6 +19,9 @@ QVersionNumber versionNumber(const QString& text, bool local) {
     return match.hasMatch() ? QVersionNumber::fromString(match.captured(1)) : QVersionNumber{};
 }
 }
+bool UpdateChecker::available() const {
+    return veyra::ui::capture_only::kUpdates && !veyra::portable::updateRepository().isEmpty();
+}
 UpdateChecker::UpdateChecker(QString currentVersion, QObject* parent, QUrl endpoint, int timeoutMs)
     : QObject(parent), currentVersion_(std::move(currentVersion)), endpoint_(std::move(endpoint)), timeoutMs_(timeoutMs),
       portable_(currentVersion_) {
@@ -37,8 +40,8 @@ UpdateChecker::~UpdateChecker() {
     }
 }
 void UpdateChecker::startAutomaticCheck() {
-    // Capture-only build: an official update would replace this customised build.
-    if constexpr (veyra::ui::capture_only::kUpdates) {
+    // nicx: only a build with its own update source checks (see available()).
+    if (available()) {
         if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
         automaticScheduled_ = true;
         QTimer::singleShot(2500, this, [this] {
@@ -52,7 +55,7 @@ void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     portable_.setDownloadRoute(route);
 }
 void UpdateChecker::check(bool manual) {
-    if constexpr (veyra::ui::capture_only::kUpdates) {
+    if (available()) {
         if (checking()) { manual_ = manual_ || manual; return; }
         manual_ = manual;
         request(endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_);
@@ -102,7 +105,8 @@ void UpdateChecker::finish() {
         const QUrl url(obj.value(QStringLiteral("html_url")).toString());
         const bool validUrl = url.scheme() == QStringLiteral("https") && url.host() == QStringLiteral("github.com")
             && url.userInfo().isEmpty() && url.port(-1) == -1 && !url.hasQuery() && !url.hasFragment()
-            && url.path() == QStringLiteral("/Likely7/Veyra-NRVideo/releases/tag/") + tag;
+            && url.path().compare(u'/' + veyra::portable::updateRepository() + QStringLiteral("/releases/tag/") + tag,
+                   Qt::CaseInsensitive) == 0;
         if (error.error != QJsonParseError::NoError || !document.isObject()
             || !obj.value(QStringLiteral("draft")).isBool() || obj.value(QStringLiteral("draft")).toBool()
             || !obj.value(QStringLiteral("prerelease")).isBool() || obj.value(QStringLiteral("prerelease")).toBool()

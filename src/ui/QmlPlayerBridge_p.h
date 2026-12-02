@@ -16,6 +16,7 @@
 #include <QElapsedTimer>
 #include <QScopedValueRollback>
 #include "veyra/ui/EffectAvailability.h"
+#include "veyra/ui/HardwareProfile.h"
 #include "veyra/engine/FrameGenerationSelection.h"
 #include "veyra/ui/QmlExportQueueModel.h"
 #include "veyra/ui/PlaylistModel.h"
@@ -1013,6 +1014,10 @@ uint32_t primaryGpuVendor();
 bool fsr4Possible();
 const DXGI_ADAPTER_DESC1* engineAdapterDesc();
 bool vfgHardwarePossible();
+// NicxPlayer: the engine adapter parsed for the recommended-settings tier, and
+// the caps in force (none while the user has "show all settings" on).
+ui::hardware::Gpu engineGpu();
+ui::hardware::Limits hardwareLimits(bool showAll);
 unsigned normalizeFgMultiplier(unsigned value, engine::FrameGenerationBackend backend, unsigned cap);
 QString fgEffectId(engine::FrameGenerationBackend backend);
 int xessCeiling(const engine::PlayerSnapshot& snapshot);

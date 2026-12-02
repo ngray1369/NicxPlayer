@@ -12,7 +12,9 @@ ColumnLayout {
     readonly property bool supported: veyra.srAlgorithmOf(veyra.videoSrQuality).startsWith("rtx") && srAvailable
     readonly property bool secondRtx: veyra.srAlgorithmOf(veyra.dualSrQuality).startsWith("rtx")
     readonly property bool manual: veyra.srPrescale >= 150 && veyra.srPrescale <= 190
+    // NicxPlayer: only sizes this PC's tier is recommended for (all with "show all settings").
     readonly property var targets: [{id:"1",label:"2K"},{id:"2",label:"4K"},{id:"4",label:"5K"},{id:"5",label:"6K"},{id:"6",label:"7K"},{id:"3",label:"8K"}]
+        .filter(t => veyra.showAllSettings || veyra.srTargetAllowed(Number(t.id)))
     VRow {
         label: qsTr("目标尺寸")
         hint: qsTr("基础超分的尺寸；设置缩回时为中间尺寸。")
@@ -51,6 +53,7 @@ ColumnLayout {
     }
     VRow {
         label: qsTr("双重超分")
+        visible: veyra.dualSrAllowed || veyra.dualSrEnabled
         hint: qsTr("先完成基础超分，再将结果降低分辨率并执行第二次超分；两次执行独立，会增加耗时和显存。")
         enabled: editor.srAvailable
         opacity: enabled ? 1 : 0.4

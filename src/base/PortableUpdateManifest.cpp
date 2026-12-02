@@ -8,6 +8,10 @@
 #include <memory>
 #include <openssl/evp.h>
 
+#ifndef VEYRA_UPDATE_REPO
+#define VEYRA_UPDATE_REPO ""
+#endif
+
 namespace veyra::portable {
 namespace {
 
@@ -50,6 +54,8 @@ QUrl routedUrl(const QString& official, DownloadRoute route) {
 
 QByteArray updatePublicKey() { return QByteArray::fromHex(QByteArrayLiteral(VEYRA_UPDATE_PUBLIC_KEY)); }
 
+QString updateRepository() { return QStringLiteral(VEYRA_UPDATE_REPO); }
+
 QString releaseVersion(const QString& displayVersion) {
     const auto version = displayVersion.section(u'-', 0, 0);
     return parseVersion(version.toStdString()) ? version : QString{};
@@ -65,15 +71,19 @@ std::optional<DownloadRoute> parseDownloadRoute(const QString& name) {
 QUrl releaseApiUrl(DownloadRoute route) {
     // GHFast only serves Release assets. Use the GitHub API on this route.
     if (route == DownloadRoute::GhFast) route = DownloadRoute::GitHub;
+    const auto repository = updateRepository();
+    if (repository.isEmpty()) return {};
 #ifdef VEYRA_UPDATE_TEST_PORT
-    return routedUrl(origin() + QStringLiteral("/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(origin() + QStringLiteral("/repos/") + repository + QStringLiteral("/releases/latest"), route);
 #else
-    return routedUrl(QStringLiteral("https://api.github.com/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(QStringLiteral("https://api.github.com/repos/") + repository + QStringLiteral("/releases/latest"), route);
 #endif
 }
 
 QUrl assetUrl(const QString& version, const QString& asset, DownloadRoute route) {
-    return routedUrl(origin() + QStringLiteral("/Likely7/Veyra-NRVideo/releases/download/v")
+    const auto repository = updateRepository();
+    if (repository.isEmpty()) return {};
+    return routedUrl(origin() + u'/' + repository + QStringLiteral("/releases/download/v")
         + version + u'/' + asset, route);
 }
 

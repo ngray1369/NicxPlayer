@@ -872,6 +872,19 @@
    "ru": " элементов"
   },
   {
+   "zh": "%1 / %2 个奖杯",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "%1 / %2 個獎盃",
+   "en": "%1 / %2 trophies",
+   "ja": "トロフィー %1 / %2",
+   "ko": "트로피 %1 / %2",
+   "es": "%1 / %2 trofeos",
+   "fr": "%1 / %2 trophées",
+   "de": "%1 / %2 Trophäen",
+   "pt-BR": "%1 / %2 troféus",
+   "ru": "%1 / %2 трофеев"
+  },
+  {
    "zh": "%1 / %2 个格式",
    "src": "qml/CaptureLegacyPicker.qml",
    "zh-TW": "%1 / %2 個格式",
@@ -1054,6 +1067,19 @@
    "ru": "%1 s"
   },
   {
+   "zh": "%1 还没有玩过 GTA VI（或奖杯尚未同步）；启动一次游戏后就会出现",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "%1 還沒有玩過 GTA VI（或獎盃尚未同步）；啟動一次遊戲後就會出現",
+   "en": "%1 hasn’t played GTA VI yet (or trophies haven’t synced); it appears after the game has been launched once",
+   "ja": "%1 はまだ GTA VI をプレイしていません（またはトロフィーが未同期です）。ゲームを一度起動すると表示されます",
+   "ko": "%1님은 아직 GTA VI를 플레이하지 않았습니다(또는 트로피가 동기화되지 않았습니다). 게임을 한 번 실행하면 표시됩니다",
+   "es": "%1 aún no ha jugado a GTA VI (o los trofeos no se han sincronizado); aparece después de iniciar el juego una vez",
+   "fr": "%1 n’a pas encore joué à GTA VI (ou les trophées ne sont pas synchronisés) ; il apparaît après un premier lancement du jeu",
+   "de": "%1 hat GTA VI noch nicht gespielt (oder die Trophäen sind nicht synchronisiert); es erscheint, nachdem das Spiel einmal gestartet wurde",
+   "pt-BR": "%1 ainda não jogou GTA VI (ou os troféus não foram sincronizados); aparece depois que o jogo for aberto uma vez",
+   "ru": "%1 ещё не играл в GTA VI (или трофеи не синхронизированы); игра появится после первого запуска"
+  },
+  {
    "zh": "%1 项",
    "src": "qml/PlaylistWindow.qml",
    "zh-TW": "%1 項",
@@ -1065,6 +1091,19 @@
    "de": "%1 Posten",
    "pt-BR": "%1 itens",
    "ru": "%1 Пункты"
+  },
+  {
+   "zh": "%1% 玩家获得",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "%1% 玩家獲得",
+   "en": "%1% of players",
+   "ja": "%1% のプレイヤーが獲得",
+   "ko": "%1%의 플레이어 획득",
+   "es": "%1% de los jugadores",
+   "fr": "%1% des joueurs",
+   "de": "%1% der Spieler",
+   "pt-BR": "%1% dos jogadores",
+   "ru": "%1% игроков"
   },
   {
    "zh": "(未命名设备)",
@@ -2770,6 +2809,19 @@
    "ru": "Этапы GPU · среднее за 1 с"
   },
   {
+   "zh": "GTA VI · PlayStation 奖杯",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "GTA VI · PlayStation 獎盃",
+   "en": "GTA VI · PlayStation trophies",
+   "ja": "GTA VI · PlayStation トロフィー",
+   "ko": "GTA VI · PlayStation 트로피",
+   "es": "GTA VI · Trofeos de PlayStation",
+   "fr": "GTA VI · Trophées PlayStation",
+   "de": "GTA VI · PlayStation-Trophäen",
+   "pt-BR": "GTA VI · Troféus PlayStation",
+   "ru": "GTA VI · Трофеи PlayStation"
+  },
+  {
    "zh": "GitHub 直连",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "GitHub 直連",
@@ -4406,6 +4458,71 @@
    "de": "Patreon, WeChat und Alipay",
    "pt-BR": "Patreon, WeChat e Alipay",
    "ru": "Patreon, WeChat и Alipay"
+  },
+  {
+   "zh": "PlayStation Network 返回错误，请稍后再试",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "PlayStation Network 傳回錯誤，請稍後再試",
+   "en": "PlayStation Network returned an error. Try again in a minute",
+   "ja": "PlayStation Network がエラーを返しました。しばらくしてから再試行してください",
+   "ko": "PlayStation Network에서 오류를 반환했습니다. 잠시 후 다시 시도하세요",
+   "es": "PlayStation Network devolvió un error. Inténtalo de nuevo en un minuto",
+   "fr": "PlayStation Network a renvoyé une erreur. Réessayez dans une minute",
+   "de": "PlayStation Network hat einen Fehler gemeldet. Versuchen Sie es in einer Minute erneut",
+   "pt-BR": "A PlayStation Network retornou um erro. Tente novamente em um minuto",
+   "ru": "PlayStation Network вернула ошибку. Повторите попытку через минуту"
+  },
+  {
+   "zh": "PlayStation 令牌无效或已过期，请重新获取并保存",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "PlayStation 權杖無效或已過期，請重新取得並儲存",
+   "en": "The PlayStation token is invalid or has expired. Get a fresh one and save it",
+   "ja": "PlayStation トークンが無効か期限切れです。新しいトークンを取得して保存してください",
+   "ko": "PlayStation 토큰이 잘못되었거나 만료되었습니다. 새 토큰을 받아 저장하세요",
+   "es": "El token de PlayStation no es válido o ha caducado. Consigue uno nuevo y guárdalo",
+   "fr": "Le jeton PlayStation est invalide ou a expiré. Obtenez-en un nouveau et enregistrez-le",
+   "de": "Das PlayStation-Token ist ungültig oder abgelaufen. Holen Sie ein neues und speichern Sie es",
+   "pt-BR": "O token da PlayStation é inválido ou expirou. Obtenha um novo e salve",
+   "ru": "Токен PlayStation недействителен или истёк. Получите новый и сохраните его"
+  },
+  {
+   "zh": "PlayStation 在线 ID",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "PlayStation 線上 ID",
+   "en": "PlayStation Online ID",
+   "ja": "PlayStation オンライン ID",
+   "ko": "PlayStation 온라인 ID",
+   "es": "ID en línea de PlayStation",
+   "fr": "ID en ligne PlayStation",
+   "de": "PlayStation Online-ID",
+   "pt-BR": "ID online da PlayStation",
+   "ru": "Сетевой идентификатор PlayStation"
+  },
+  {
+   "zh": "PlayStation 未接受此令牌，请重新登录后复制新的令牌",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "PlayStation 未接受此權杖，請重新登入後複製新的權杖",
+   "en": "PlayStation didn’t accept this token. Sign in again and copy a fresh one",
+   "ja": "PlayStation がこのトークンを受け付けませんでした。もう一度サインインして新しいトークンをコピーしてください",
+   "ko": "PlayStation에서 이 토큰을 받아들이지 않았습니다. 다시 로그인한 뒤 새 토큰을 복사하세요",
+   "es": "PlayStation no aceptó este token. Vuelve a iniciar sesión y copia uno nuevo",
+   "fr": "PlayStation n’a pas accepté ce jeton. Reconnectez-vous et copiez-en un nouveau",
+   "de": "PlayStation hat dieses Token nicht akzeptiert. Melden Sie sich erneut an und kopieren Sie ein neues",
+   "pt-BR": "A PlayStation não aceitou este token. Entre novamente e copie um novo",
+   "ru": "PlayStation не принял этот токен. Войдите снова и скопируйте новый"
+  },
+  {
+   "zh": "PlayStation 登录令牌",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "PlayStation 登入權杖",
+   "en": "PlayStation sign-in token",
+   "ja": "PlayStation サインイントークン",
+   "ko": "PlayStation 로그인 토큰",
+   "es": "Token de inicio de sesión de PlayStation",
+   "fr": "Jeton de connexion PlayStation",
+   "de": "PlayStation-Anmeldetoken",
+   "pt-BR": "Token de login da PlayStation",
+   "ru": "Токен входа PlayStation"
   },
   {
    "zh": "Profile 5 的亮度信息在 RPU 里（不是 HDR10 元数据），推荐无法自动选档；下面的「跟随动态元数据」仍然可用",
@@ -6917,6 +7034,19 @@
    "ru": "Средний серый (нит)"
   },
   {
+   "zh": "中端",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "中階",
+   "en": "Mid-range",
+   "ja": "ミドル",
+   "ko": "중급",
+   "es": "Gama media",
+   "fr": "Milieu de gamme",
+   "de": "Mittelklasse",
+   "pt-BR": "Intermediária",
+   "ru": "Средний"
+  },
+  {
    "zh": "中间调",
    "src": "qml/ColourPanel.qml",
    "zh-TW": "中間調",
@@ -8126,6 +8256,19 @@
    "ru": "Начните с карты захвата"
   },
   {
+   "zh": "令牌已保存，已连接 PlayStation",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "權杖已儲存，已連接 PlayStation",
+   "en": "Token saved. PlayStation is connected",
+   "ja": "トークンを保存しました。PlayStation に接続しました",
+   "ko": "토큰을 저장했습니다. PlayStation에 연결되었습니다",
+   "es": "Token guardado. PlayStation está conectado",
+   "fr": "Jeton enregistré. PlayStation est connecté",
+   "de": "Token gespeichert. PlayStation ist verbunden",
+   "pt-BR": "Token salvo. A PlayStation está conectada",
+   "ru": "Токен сохранён. PlayStation подключена"
+  },
+  {
    "zh": "以下轨道当前封装无法保留，导出时跳过",
    "src": "src/engine/ExportStreams.cpp",
    "zh-TW": "以下軌道當前封裝無法保留，匯出時跳過",
@@ -8360,6 +8503,19 @@
    "ru": "Запас "
   },
   {
+   "zh": "你的 PSN 名称（3–16 位字母、数字、- 或 _）；奖杯需在 PlayStation 隐私设置中设为“任何人”",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "你的 PSN 名稱（3–16 位字母、數字、- 或 _）；獎盃需在 PlayStation 隱私設定中設為「任何人」",
+   "en": "Your PSN name (3–16 letters, numbers, - or _). Trophies must be set to “Anyone” in your PlayStation privacy settings",
+   "ja": "PSN の名前（3～16 文字の英数字、- または _）。PlayStation のプライバシー設定でトロフィーを「誰でも」にしてください",
+   "ko": "PSN 이름(3–16자의 영문, 숫자, - 또는 _). PlayStation 개인정보 설정에서 트로피를 “모든 사람”으로 설정해야 합니다",
+   "es": "Tu nombre de PSN (3–16 letras, números, - o _). Los trofeos deben estar en «Cualquiera» en los ajustes de privacidad de PlayStation",
+   "fr": "Votre nom PSN (3 à 16 lettres, chiffres, - ou _). Les trophées doivent être réglés sur « Tout le monde » dans les paramètres de confidentialité PlayStation",
+   "de": "Ihr PSN-Name (3–16 Buchstaben, Ziffern, - oder _). Trophäen müssen in den PlayStation-Datenschutzeinstellungen auf „Jeder“ stehen",
+   "pt-BR": "Seu nome na PSN (3–16 letras, números, - ou _). Os troféus precisam estar como “Qualquer pessoa” nas configurações de privacidade da PlayStation",
+   "ru": "Ваше имя в PSN (3–16 букв, цифр, - или _). В настройках конфиденциальности PlayStation трофеи должны быть видны «Всем»"
+  },
+  {
    "zh": "使用 Windows 实时字幕识别系统播放的声音，译文显示在 nicx 预览画面内。",
    "src": "qml/LiveTranslationDialog.qml",
    "zh-TW": "使用 Windows 即時字幕辨識系統播放的聲音，譯文顯示在 nicx 預覽畫面內。",
@@ -8462,6 +8618,19 @@
    "de": "Wird gespeichert…",
    "pt-BR": "Salvando…",
    "ru": "Сохранение…"
+  },
+  {
+   "zh": "保存令牌",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "儲存權杖",
+   "en": "Save token",
+   "ja": "トークンを保存",
+   "ko": "토큰 저장",
+   "es": "Guardar token",
+   "fr": "Enregistrer le jeton",
+   "de": "Token speichern",
+   "pt-BR": "Salvar token",
+   "ru": "Сохранить токен"
   },
   {
    "zh": "保存到",
@@ -9179,6 +9348,19 @@
    "ru": "Вход I"
   },
   {
+   "zh": "入门",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "入門",
+   "en": "Entry",
+   "ja": "エントリー",
+   "ko": "보급형",
+   "es": "Básica",
+   "fr": "Entrée de gamme",
+   "de": "Einsteiger",
+   "pt-BR": "Básica",
+   "ru": "Начальный"
+  },
+  {
    "zh": "全局",
    "src": "qml/ColourPanel.qml",
    "zh-TW": "全域",
@@ -9307,6 +9489,32 @@
    "de": "Platzieren Sie den Effektausschluss nach Bildeffekten und vor der Bilderzeugung.",
    "pt-BR": "Exclusão do efeito de lugar após efeitos de imagem e antes da geração de quadros.",
    "ru": "Исключение эффекта места после эффектов изображения и до генерации кадра."
+  },
+  {
+   "zh": "全部",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "全部",
+   "en": "All",
+   "ja": "すべて",
+   "ko": "전체",
+   "es": "Todos",
+   "fr": "Tous",
+   "de": "Alle",
+   "pt-BR": "Todos",
+   "ru": "Все"
+  },
+  {
+   "zh": "全部完成！",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "全部完成！",
+   "en": "All done!",
+   "ja": "すべて完了！",
+   "ko": "모두 완료!",
+   "es": "¡Todo completado!",
+   "fr": "Tout est terminé !",
+   "de": "Alles erledigt!",
+   "pt-BR": "Tudo concluído!",
+   "ru": "Всё выполнено!"
   },
   {
    "zh": "全部效果",
@@ -13613,6 +13821,19 @@
    "ru": "Работает на этом устройстве. Текст субтитров не покидает его."
   },
   {
+   "zh": "在浏览器中打开 PlayStation 登录页和令牌页面",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "在瀏覽器中開啟 PlayStation 登入頁和權杖頁面",
+   "en": "Opens the PlayStation sign-in page and the token page in your browser",
+   "ja": "ブラウザーで PlayStation のサインインページとトークンページを開きます",
+   "ko": "브라우저에서 PlayStation 로그인 페이지와 토큰 페이지를 엽니다",
+   "es": "Abre en el navegador la página de inicio de sesión de PlayStation y la del token",
+   "fr": "Ouvre la page de connexion PlayStation et la page du jeton dans le navigateur",
+   "de": "Öffnet die PlayStation-Anmeldeseite und die Token-Seite im Browser",
+   "pt-BR": "Abre no navegador a página de login da PlayStation e a página do token",
+   "ru": "Открывает в браузере страницу входа PlayStation и страницу токена"
+  },
+  {
    "zh": "在浏览器打开登录页",
    "src": "qml/XboxSourceDialog.qml",
    "zh-TW": "在瀏覽器開啟登入頁",
@@ -13689,6 +13910,19 @@
    "de": "Online",
    "pt-BR": "Online",
    "ru": "В сети"
+  },
+  {
+   "zh": "在线 ID",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "線上 ID",
+   "en": "Online ID",
+   "ja": "オンライン ID",
+   "ko": "온라인 ID",
+   "es": "ID en línea",
+   "fr": "ID en ligne",
+   "de": "Online-ID",
+   "pt-BR": "ID online",
+   "ru": "Сетевой ID"
   },
   {
    "zh": "在线 · 有游戏在运行",
@@ -14703,6 +14937,19 @@
    "de": "Fehlgeschlagen · zum Wiederholen klicken",
    "pt-BR": "Falhou · clique para tentar de novo",
    "ru": "Ошибка · щёлкните, чтобы повторить"
+  },
+  {
+   "zh": "奖杯",
+   "src": "qml/NavBar.qml",
+   "zh-TW": "獎盃",
+   "en": "Trophies",
+   "ja": "トロフィー",
+   "ko": "트로피",
+   "es": "Trofeos",
+   "fr": "Trophées",
+   "de": "Trophäen",
+   "pt-BR": "Troféus",
+   "ru": "Трофеи"
   },
   {
    "zh": "如何选择采集格式？",
@@ -16850,6 +17097,19 @@
    "ru": "Сохранённый хост "
   },
   {
+   "zh": "已保存在 Windows 凭据管理器；过期后（约 2 个月）粘贴新的令牌即可",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "已儲存在 Windows 認證管理員；過期後（約 2 個月）貼上新的權杖即可",
+   "en": "Saved in Windows Credential Manager. When it expires (about 2 months), paste a new token",
+   "ja": "Windows 資格情報マネージャーに保存済みです。期限切れ（約 2 か月）後は新しいトークンを貼り付けてください",
+   "ko": "Windows 자격 증명 관리자에 저장되었습니다. 만료되면(약 2개월) 새 토큰을 붙여 넣으세요",
+   "es": "Guardado en el Administrador de credenciales de Windows. Cuando caduque (unos 2 meses), pega un token nuevo",
+   "fr": "Enregistré dans le Gestionnaire d’identification Windows. À l’expiration (environ 2 mois), collez un nouveau jeton",
+   "de": "In der Windows-Anmeldeinformationsverwaltung gespeichert. Wenn es abläuft (etwa 2 Monate), fügen Sie ein neues Token ein",
+   "pt-BR": "Salvo no Gerenciador de Credenciais do Windows. Quando expirar (cerca de 2 meses), cole um novo token",
+   "ru": "Сохранён в диспетчере учётных данных Windows. Когда он истечёт (примерно через 2 месяца), вставьте новый токен"
+  },
+  {
    "zh": "已保存的设备（未连接）",
    "src": "src/ui/bridge/Preferences.cpp",
    "zh-TW": "已儲存的裝置（未連接）",
@@ -17552,6 +17812,19 @@
    "ru": "Включено: %1"
   },
   {
+   "zh": "已按本机推荐调整超出范围的设置",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "已依本機建議調整超出範圍的設定",
+   "en": "Settings above this PC’s recommended range were lowered",
+   "ja": "この PC の推奨範囲を超えていた設定を下げました",
+   "ko": "이 PC의 권장 범위를 넘는 설정을 낮췄습니다",
+   "es": "Se bajaron los ajustes que superaban lo recomendado para este PC",
+   "fr": "Les réglages au-delà de la plage recommandée pour ce PC ont été abaissés",
+   "de": "Einstellungen über dem empfohlenen Bereich dieses PCs wurden gesenkt",
+   "pt-BR": "As configurações acima do recomendado para este PC foram reduzidas",
+   "ru": "Настройки выше рекомендованных для этого ПК были снижены"
+  },
+  {
    "zh": "已按片源自动选档：%1",
    "src": "src/ui/bridge/Enhancement.cpp",
    "zh-TW": "已按片源自動選檔：%1",
@@ -17589,6 +17862,19 @@
    "de": "Fertig",
    "pt-BR": "Concluído",
    "ru": "Завершено"
+  },
+  {
+   "zh": "已断开 PlayStation 账号",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "已中斷 PlayStation 帳號",
+   "en": "PlayStation account disconnected",
+   "ja": "PlayStation アカウントの接続を解除しました",
+   "ko": "PlayStation 계정 연결을 해제했습니다",
+   "es": "Cuenta de PlayStation desconectada",
+   "fr": "Compte PlayStation déconnecté",
+   "de": "PlayStation-Konto getrennt",
+   "pt-BR": "Conta PlayStation desconectada",
+   "ru": "Аккаунт PlayStation отключён"
   },
   {
    "zh": "已暂停",
@@ -18005,6 +18291,19 @@
    "de": "Mit Xbox verbunden, aber kein Bild kam innerhalb von 20 Sekunden an. Wiederverbindung.",
    "pt-BR": "Ligado ao Xbox, mas nenhuma imagem chegou dentro de 20 segundos. Reconectar.",
    "ru": "Подключен к Xbox, но картинка не появилась в течение 20 секунд. Воссоединитесь."
+  },
+  {
+   "zh": "已连接 · 粘贴以替换",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "已連接 · 貼上以取代",
+   "en": "Connected · paste to replace",
+   "ja": "接続済み · 貼り付けて置き換え",
+   "ko": "연결됨 · 붙여 넣어 교체",
+   "es": "Conectado · pega para reemplazar",
+   "fr": "Connecté · collez pour remplacer",
+   "de": "Verbunden · zum Ersetzen einfügen",
+   "pt-BR": "Conectado · cole para substituir",
+   "ru": "Подключено · вставьте, чтобы заменить"
   },
   {
    "zh": "已连接，但 20 秒内没有收到画面。请检查主机画面输出和编码设置。",
@@ -20646,6 +20945,32 @@
    "ru": "Открыть настройки записи Windows"
   },
   {
+   "zh": "打开“显示隐藏奖杯”查看内容（可能剧透）",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "開啟「顯示隱藏獎盃」查看內容（可能劇透）",
+   "en": "Turn on “Show hidden trophies” to see it (may contain spoilers)",
+   "ja": "「隠しトロフィーを表示」をオンにすると内容が見られます（ネタバレの可能性あり）",
+   "ko": "“숨겨진 트로피 표시”를 켜면 볼 수 있습니다(스포일러 포함 가능)",
+   "es": "Activa «Mostrar trofeos ocultos» para verlo (puede contener spoilers)",
+   "fr": "Activez « Afficher les trophées cachés » pour le voir (peut divulgâcher)",
+   "de": "Aktivieren Sie „Versteckte Trophäen anzeigen“, um sie zu sehen (kann spoilern)",
+   "pt-BR": "Ative “Mostrar troféus ocultos” para ver (pode conter spoilers)",
+   "ru": "Включите «Показывать скрытые трофеи», чтобы увидеть (возможны спойлеры)"
+  },
+  {
+   "zh": "打开令牌页面",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "開啟權杖頁面",
+   "en": "Open token page",
+   "ja": "トークンページを開く",
+   "ko": "토큰 페이지 열기",
+   "es": "Abrir página del token",
+   "fr": "Ouvrir la page du jeton",
+   "de": "Token-Seite öffnen",
+   "pt-BR": "Abrir página do token",
+   "ru": "Открыть страницу токена"
+  },
+  {
    "zh": "打开字幕编码器",
    "src": "src/engine/ExportStreams.cpp",
    "zh-TW": "開啟字幕編碼器",
@@ -20956,6 +21281,19 @@
    "de": "Die Hauptprogrammdatei wurde nicht gefunden. Repariere Veyra mit dem offiziellen Installationsprogramm oder prüfe den Schutzverlauf in Windows-Sicherheit.",
    "pt-BR": "O arquivo principal do programa não foi encontrado. Repare o Veyra com o instalador oficial ou consulte o histórico de proteção na Segurança do Windows.",
    "ru": "Файл основной программы не найден. Восстановите Veyra официальным установщиком или проверьте журнал защиты в разделе «Безопасность Windows»."
+  },
+  {
+   "zh": "找不到在线 ID 为“%1”的 PlayStation 账号",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "找不到線上 ID 為「%1」的 PlayStation 帳號",
+   "en": "No PlayStation account found with the Online ID “%1”",
+   "ja": "オンライン ID “%1” の PlayStation アカウントが見つかりません",
+   "ko": "온라인 ID “%1”인 PlayStation 계정을 찾을 수 없습니다",
+   "es": "No se encontró ninguna cuenta de PlayStation con el ID en línea «%1»",
+   "fr": "Aucun compte PlayStation trouvé avec l’ID en ligne « %1 »",
+   "de": "Kein PlayStation-Konto mit der Online-ID „%1“ gefunden",
+   "pt-BR": "Nenhuma conta PlayStation encontrada com o ID online “%1”",
+   "ru": "Аккаунт PlayStation с сетевым ID «%1» не найден"
   },
   {
    "zh": "找不到所选设备。请检查连接并刷新采集设备列表。",
@@ -21346,6 +21684,19 @@
    "de": "Folgen Sie der Anleitung, um Ihre Account-ID über die offizielle Sony-Anmeldung zu erhalten, und geben Sie sie dann im PS5-Streaming-Fenster zum Koppeln ein. Geben Sie Ihr NPSSO niemals an Drittanbieter-Websites weiter.",
    "pt-BR": "Siga o guia para obter seu Account ID pelo login oficial da Sony e depois insira-o na janela de transmissão do PS5 para parear. Nunca forneça seu NPSSO a sites de terceiros.",
    "ru": "Следуйте инструкции, чтобы получить Account ID через официальный вход Sony, затем введите его в окне трансляции PS5 для сопряжения. Никогда не передавайте NPSSO сторонним сайтам."
+  },
+  {
+   "zh": "按显卡型号和显存给出推荐范围；超分尺寸、补帧倍率、VFG 质量和双重超分只显示本机能稳定运行的选项",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "依顯示卡型號與顯存給出建議範圍；超解析尺寸、補幀倍率、VFG 品質與雙重超解析只顯示本機能穩定執行的選項",
+   "en": "Recommended range from your GPU model and VRAM: upscale size, frame generation multiplier, VFG quality and double SR only show options this PC runs smoothly",
+   "ja": "GPU の型番と VRAM から推奨範囲を決めます。超解像サイズ、フレーム生成倍率、VFG 品質、二重超解像はこの PC で安定して動く選択肢だけを表示します",
+   "ko": "GPU 모델과 VRAM으로 권장 범위를 정합니다. 업스케일 크기, 프레임 생성 배율, VFG 품질, 이중 업스케일은 이 PC에서 안정적으로 돌아가는 옵션만 표시합니다",
+   "es": "Rango recomendado según el modelo de GPU y la VRAM: el tamaño de escalado, el multiplicador de generación de fotogramas, la calidad VFG y el doble escalado solo muestran opciones que este PC ejecuta con fluidez",
+   "fr": "Plage recommandée selon le modèle de GPU et la VRAM : la taille de mise à l’échelle, le multiplicateur de génération d’images, la qualité VFG et la double mise à l’échelle n’affichent que les options que ce PC fait tourner sans à-coups",
+   "de": "Empfohlener Bereich nach GPU-Modell und VRAM: Hochskalierungsgröße, Frame-Generation-Faktor, VFG-Qualität und doppelte Hochskalierung zeigen nur Optionen, die dieser PC flüssig schafft",
+   "pt-BR": "Faixa recomendada pelo modelo da GPU e pela VRAM: tamanho do upscale, multiplicador de geração de quadros, qualidade VFG e upscale duplo mostram só opções que este PC roda com fluidez",
+   "ru": "Рекомендуемый диапазон по модели видеокарты и объёму видеопамяти: размер масштабирования, множитель генерации кадров, качество VFG и двойное масштабирование показывают только варианты, которые этот ПК тянет плавно"
   },
   {
    "zh": "按显示设备记忆",
@@ -22610,6 +22961,19 @@
    "ru": "Отключить"
   },
   {
+   "zh": "断开账号",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "中斷帳號",
+   "en": "Disconnect account",
+   "ja": "アカウントの接続を解除",
+   "ko": "계정 연결 해제",
+   "es": "Desconectar cuenta",
+   "fr": "Déconnecter le compte",
+   "de": "Konto trennen",
+   "pt-BR": "Desconectar conta",
+   "ru": "Отключить аккаунт"
+  },
+  {
    "zh": "断开采集",
    "src": "qml/CaptureSourceDialog.qml",
    "zh-TW": "中斷擷取",
@@ -22673,6 +23037,19 @@
    "de": "Für eine gedrehte Anzeige verwenden Sie die Windows Capture-Methode",
    "pt-BR": "Para um ecrã girado, use o método de captura Windows",
    "ru": "Для вращающегося дисплея используйте метод захвата Windows"
+  },
+  {
+   "zh": "旗舰",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "旗艦",
+   "en": "Flagship",
+   "ja": "フラッグシップ",
+   "ko": "플래그십",
+   "es": "Tope de gama",
+   "fr": "Ultra haut de gamme",
+   "de": "Spitzenklasse",
+   "pt-BR": "Topo de linha",
+   "ru": "Флагманский"
   },
   {
    "zh": "无",
@@ -23494,6 +23871,19 @@
    "ru": "Невозможно открыть настройки драйвера. Сначала отключите захват и закройте приложения с помощью устройства."
   },
   {
+   "zh": "无法把令牌保存到 Windows 凭据管理器",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "無法把權杖儲存到 Windows 認證管理員",
+   "en": "Couldn’t save the token to Windows Credential Manager",
+   "ja": "トークンを Windows 資格情報マネージャーに保存できませんでした",
+   "ko": "토큰을 Windows 자격 증명 관리자에 저장하지 못했습니다",
+   "es": "No se pudo guardar el token en el Administrador de credenciales de Windows",
+   "fr": "Impossible d’enregistrer le jeton dans le Gestionnaire d’identification Windows",
+   "de": "Das Token konnte nicht in der Windows-Anmeldeinformationsverwaltung gespeichert werden",
+   "pt-BR": "Não foi possível salvar o token no Gerenciador de Credenciais do Windows",
+   "ru": "Не удалось сохранить токен в диспетчере учётных данных Windows"
+  },
+  {
    "zh": "无法映射导出通信资源",
    "src": "src/engine/ExportJobManager.cpp",
    "zh-TW": "無法映射匯出通信資源",
@@ -23700,6 +24090,19 @@
    "de": "Konnte den Exportprozess nicht ausführen",
    "pt-BR": "Não foi possível executar o processo de exportação",
    "ru": "Не удалось запустить экспортный процесс"
+  },
+  {
+   "zh": "无法连接 PlayStation Network，请检查网络",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "無法連接 PlayStation Network，請檢查網路",
+   "en": "Couldn’t reach PlayStation Network. Check your internet connection",
+   "ja": "PlayStation Network に接続できません。インターネット接続を確認してください",
+   "ko": "PlayStation Network에 연결할 수 없습니다. 인터넷 연결을 확인하세요",
+   "es": "No se pudo conectar con PlayStation Network. Comprueba tu conexión a internet",
+   "fr": "Impossible de joindre PlayStation Network. Vérifiez votre connexion Internet",
+   "de": "PlayStation Network ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung",
+   "pt-BR": "Não foi possível acessar a PlayStation Network. Verifique sua conexão com a internet",
+   "ru": "Не удаётся подключиться к PlayStation Network. Проверьте подключение к интернету"
   },
   {
    "zh": "无法连接到服务器或地址不可用，请检查网络",
@@ -24157,6 +24560,19 @@
    "ru": "Показать все доступные частоты кадров"
   },
   {
+   "zh": "显示全部设置",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "顯示全部設定",
+   "en": "Show all settings",
+   "ja": "すべての設定を表示",
+   "ko": "모든 설정 표시",
+   "es": "Mostrar todos los ajustes",
+   "fr": "Afficher tous les réglages",
+   "de": "Alle Einstellungen anzeigen",
+   "pt-BR": "Mostrar todas as configurações",
+   "ru": "Показывать все настройки"
+  },
+  {
    "zh": "显示切换恢复失败",
    "src": "src/engine/EngineControllerImage.cpp",
    "zh-TW": "顯示切換恢復失敗",
@@ -24402,6 +24818,19 @@
    "de": "Anzeigewarteschlange war fehlgeschlagen; die VSync-Anzeigewarteschlange ist nicht mehr begrenzt; siehe Protokoll",
    "pt-BR": "Falha na espera da fila de exibição; a fila de exibição do VSync não é mais limitada; veja o registro",
    "ru": "Очередь дисплея не удалась; очередь дисплея VSync больше не ограничена; см. журнал"
+  },
+  {
+   "zh": "显示隐藏奖杯",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "顯示隱藏獎盃",
+   "en": "Show hidden trophies",
+   "ja": "隠しトロフィーを表示",
+   "ko": "숨겨진 트로피 표시",
+   "es": "Mostrar trofeos ocultos",
+   "fr": "Afficher les trophées cachés",
+   "de": "Versteckte Trophäen anzeigen",
+   "pt-BR": "Mostrar troféus ocultos",
+   "ru": "Показывать скрытые трофеи"
   },
   {
    "zh": "显示鼠标指针",
@@ -24794,6 +25223,19 @@
    "ru": "Не удалось скачать или проверить обновление. Повторите попытку."
   },
   {
+   "zh": "更新于 %1 · 非官方：使用 PlayStation 应用的接口，Sony 更改后可能失效",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "更新於 %1 · 非官方：使用 PlayStation 應用程式的介面，Sony 變更後可能失效",
+   "en": "Updated %1 · Unofficial: uses the PlayStation app’s endpoints and may break if Sony changes them",
+   "ja": "%1 に更新 · 非公式：PlayStation アプリのエンドポイントを使用しているため、Sony の変更で動かなくなる場合があります",
+   "ko": "%1에 업데이트 · 비공식: PlayStation 앱의 엔드포인트를 사용하므로 Sony가 변경하면 작동하지 않을 수 있습니다",
+   "es": "Actualizado a las %1 · No oficial: usa los puntos de acceso de la app de PlayStation y puede dejar de funcionar si Sony los cambia",
+   "fr": "Mis à jour à %1 · Non officiel : utilise les points d’accès de l’app PlayStation et peut cesser de fonctionner si Sony les modifie",
+   "de": "Aktualisiert um %1 · Inoffiziell: nutzt die Schnittstellen der PlayStation-App und kann ausfallen, wenn Sony sie ändert",
+   "pt-BR": "Atualizado às %1 · Não oficial: usa os endpoints do app PlayStation e pode parar de funcionar se a Sony mudá-los",
+   "ru": "Обновлено в %1 · Неофициально: использует интерфейсы приложения PlayStation и может перестать работать, если Sony их изменит"
+  },
+  {
    "zh": "更新已就绪，将在退出后安装",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "更新已準備就緒，將在結束後安裝",
@@ -25132,6 +25574,19 @@
    "ru": "Не включено: "
   },
   {
+   "zh": "未完成",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "未完成",
+   "en": "Still to do",
+   "ja": "未獲得",
+   "ko": "미획득",
+   "es": "Pendientes",
+   "fr": "À faire",
+   "de": "Offen",
+   "pt-BR": "Pendentes",
+   "ru": "Не получены"
+  },
+  {
    "zh": "未打开",
    "src": "qml/CineBar.qml",
    "zh-TW": "未開啟",
@@ -25312,6 +25767,19 @@
    "de": "Kein Controller erkannt",
    "pt-BR": "Nenhum controle detectado",
    "ru": "Контроллер не найден"
+  },
+  {
+   "zh": "未检测到显卡",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "未偵測到顯示卡",
+   "en": "No graphics card detected",
+   "ja": "グラフィックカードが見つかりません",
+   "ko": "그래픽 카드를 찾지 못했습니다",
+   "es": "No se detectó ninguna tarjeta gráfica",
+   "fr": "Aucune carte graphique détectée",
+   "de": "Keine Grafikkarte erkannt",
+   "pt-BR": "Nenhuma placa de vídeo detectada",
+   "ru": "Видеокарта не обнаружена"
   },
   {
    "zh": "未检测到采集设备",
@@ -25793,6 +26261,19 @@
    "de": "Bildschirmauflösung dieses PCs",
    "pt-BR": "Resolução de tela deste PC",
    "ru": "Разрешение экрана этого ПК"
+  },
+  {
+   "zh": "本机显卡",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "本機顯示卡",
+   "en": "This PC’s GPU",
+   "ja": "この PC の GPU",
+   "ko": "이 PC의 GPU",
+   "es": "GPU de este PC",
+   "fr": "GPU de ce PC",
+   "de": "GPU dieses PCs",
+   "pt-BR": "GPU deste PC",
+   "ru": "Видеокарта этого ПК"
   },
   {
    "zh": "本机音频监听",
@@ -29617,6 +30098,19 @@
    "ru": "PIN-код входа должен состоять из цифр."
   },
   {
+   "zh": "登录 playstation.com 后打开令牌页面，复制整行 {\"npsso\":…} 粘贴到这里。令牌等同于账号密码，不要分享",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "登入 playstation.com 後開啟權杖頁面，複製整行 {\"npsso\":…} 貼到這裡。權杖等同於帳號密碼，不要分享",
+   "en": "Sign in at playstation.com, open the token page, copy the whole {\"npsso\":…} line and paste it here. The token works like your password; never share it",
+   "ja": "playstation.com にサインインしてからトークンページを開き、{\"npsso\":…} の行全体をコピーしてここに貼り付けてください。トークンはパスワードと同じです。共有しないでください",
+   "ko": "playstation.com에 로그인한 뒤 토큰 페이지를 열고 {\"npsso\":…} 줄 전체를 복사해 여기에 붙여 넣으세요. 토큰은 비밀번호와 같으니 공유하지 마세요",
+   "es": "Inicia sesión en playstation.com, abre la página del token, copia la línea completa {\"npsso\":…} y pégala aquí. El token equivale a tu contraseña; no lo compartas",
+   "fr": "Connectez-vous sur playstation.com, ouvrez la page du jeton, copiez toute la ligne {\"npsso\":…} et collez-la ici. Le jeton vaut un mot de passe : ne le partagez jamais",
+   "de": "Melden Sie sich auf playstation.com an, öffnen Sie die Token-Seite, kopieren Sie die ganze Zeile {\"npsso\":…} und fügen Sie sie hier ein. Das Token wirkt wie Ihr Passwort; geben Sie es nie weiter",
+   "pt-BR": "Entre em playstation.com, abra a página do token, copie a linha inteira {\"npsso\":…} e cole aqui. O token funciona como sua senha; nunca o compartilhe",
+   "ru": "Войдите на playstation.com, откройте страницу токена, скопируйте всю строку {\"npsso\":…} и вставьте её сюда. Токен равнозначен паролю; никому его не передавайте"
+  },
+  {
    "zh": "登录信息加密保存在本机；退出会删除它",
    "src": "qml/XboxSourceDialog.qml",
    "zh-TW": "登入資訊加密儲存在本機；退出會刪除它",
@@ -29706,6 +30200,19 @@
    "de": "Weißes Leuchten",
    "pt-BR": "Brilho branco",
    "ru": "Белое свечение"
+  },
+  {
+   "zh": "白金",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "白金",
+   "en": "Platinum",
+   "ja": "プラチナ",
+   "ko": "플래티넘",
+   "es": "Platino",
+   "fr": "Platine",
+   "de": "Platin",
+   "pt-BR": "Platina",
+   "ru": "Платина"
   },
   {
    "zh": "监控兼容绘制已启用：OSD 只显示在视频上；部分阴影与模糊简化",
@@ -30759,6 +31266,19 @@
    "de": "Grob",
    "pt-BR": "Grosso",
    "ru": "Грубо"
+  },
+  {
+   "zh": "粘贴 NPSSO 令牌",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "貼上 NPSSO 權杖",
+   "en": "Paste NPSSO token",
+   "ja": "NPSSO トークンを貼り付け",
+   "ko": "NPSSO 토큰 붙여 넣기",
+   "es": "Pega el token NPSSO",
+   "fr": "Collez le jeton NPSSO",
+   "de": "NPSSO-Token einfügen",
+   "pt-BR": "Cole o token NPSSO",
+   "ru": "Вставьте токен NPSSO"
   },
   {
    "zh": "粘贴调色参数",
@@ -33517,6 +34037,19 @@
    "ru": "Получить ID учётной записи"
   },
   {
+   "zh": "获取令牌",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "取得權杖",
+   "en": "Get a token",
+   "ja": "トークンを取得",
+   "ko": "토큰 받기",
+   "es": "Obtener un token",
+   "fr": "Obtenir un jeton",
+   "de": "Token holen",
+   "pt-BR": "Obter um token",
+   "ru": "Получить токен"
+  },
+  {
    "zh": "蓝",
    "src": "qml/ColourCurve.qml",
    "zh-TW": "藍",
@@ -34726,6 +35259,19 @@
    "ru": "Не удалось сохранить настройки. Проверьте журнал."
   },
   {
+   "zh": "设置保存失败，请检查配置目录是否可写",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "設定儲存失敗，請檢查設定目錄是否可寫入",
+   "en": "Could not save the setting; check that the settings folder is writable",
+   "ja": "設定を保存できませんでした。設定フォルダーに書き込めるか確認してください",
+   "ko": "설정을 저장하지 못했습니다. 설정 폴더에 쓸 수 있는지 확인하세요",
+   "es": "No se pudo guardar el ajuste; comprueba que la carpeta de configuración admite escritura",
+   "fr": "Impossible d’enregistrer le réglage ; vérifiez que le dossier de configuration est accessible en écriture",
+   "de": "Einstellung konnte nicht gespeichert werden; prüfen Sie, ob der Einstellungsordner beschreibbar ist",
+   "pt-BR": "Não foi possível salvar a configuração; verifique se a pasta de configurações permite gravação",
+   "ru": "Не удалось сохранить настройку; проверьте, доступна ли папка настроек для записи"
+  },
+  {
    "zh": "设置切换呈现排空失败，已停止",
    "src": "src/engine/EngineController.cpp",
    "zh-TW": "設定切換呈現排空失敗，已停止",
@@ -35168,6 +35714,19 @@
    "ru": "Этот тип узла достиг своего предела (включая отключенные и неподключенные узлы)."
   },
   {
+   "zh": "该账号的奖杯为私密；请在 PlayStation 隐私设置中把奖杯设为“任何人”",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "該帳號的獎盃為私密；請在 PlayStation 隱私設定中把獎盃設為「任何人」",
+   "en": "This account’s trophies are private. Set Trophies to “Anyone” in the PlayStation privacy settings",
+   "ja": "このアカウントのトロフィーは非公開です。PlayStation のプライバシー設定でトロフィーを「誰でも」にしてください",
+   "ko": "이 계정의 트로피는 비공개입니다. PlayStation 개인정보 설정에서 트로피를 “모든 사람”으로 설정하세요",
+   "es": "Los trofeos de esta cuenta son privados. Pon los trofeos en «Cualquiera» en los ajustes de privacidad de PlayStation",
+   "fr": "Les trophées de ce compte sont privés. Réglez les trophées sur « Tout le monde » dans les paramètres de confidentialité PlayStation",
+   "de": "Die Trophäen dieses Kontos sind privat. Stellen Sie Trophäen in den PlayStation-Datenschutzeinstellungen auf „Jeder“",
+   "pt-BR": "Os troféus desta conta são privados. Defina os troféus como “Qualquer pessoa” nas configurações de privacidade da PlayStation",
+   "ru": "Трофеи этого аккаунта скрыты. В настройках конфиденциальности PlayStation сделайте трофеи видимыми «Всем»"
+  },
+  {
    "zh": "语音识别",
    "src": "qml/LiveTranslationDialog.qml",
    "zh-TW": "語音辨識",
@@ -35309,6 +35868,19 @@
    "de": "Pair mit diesem Gastgeber zuerst.",
    "pt-BR": "Emparelhe com este anfitrião primeiro.",
    "ru": "Сначала в паре с этим хозяином."
+  },
+  {
+   "zh": "请先填写你的 PlayStation 在线 ID",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "請先填寫你的 PlayStation 線上 ID",
+   "en": "Enter your PlayStation Online ID first",
+   "ja": "先に PlayStation オンライン ID を入力してください",
+   "ko": "먼저 PlayStation 온라인 ID를 입력하세요",
+   "es": "Primero escribe tu ID en línea de PlayStation",
+   "fr": "Saisissez d’abord votre ID en ligne PlayStation",
+   "de": "Geben Sie zuerst Ihre PlayStation Online-ID ein",
+   "pt-BR": "Primeiro informe seu ID online da PlayStation",
+   "ru": "Сначала введите свой сетевой ID PlayStation"
   },
   {
    "zh": "请先完成配对，并填写有效主机地址。",
@@ -36310,6 +36882,19 @@
    "de": "Startpuffer",
    "pt-BR": "Buffer de inicialização",
    "ru": "Буфер запуска"
+  },
+  {
+   "zh": "超出本机推荐设置；可在设置中开启“显示全部设置”",
+   "src": "src/ui/bridge/Enhancement.cpp",
+   "zh-TW": "超出本機建議設定；可在設定中開啟「顯示全部設定」",
+   "en": "Above this PC’s recommended settings; turn on “Show all settings” in Settings to allow it",
+   "ja": "この PC の推奨設定を超えています。設定で「すべての設定を表示」をオンにすると選べます",
+   "ko": "이 PC의 권장 설정을 넘습니다. 설정에서 “모든 설정 표시”를 켜면 선택할 수 있습니다",
+   "es": "Supera los ajustes recomendados para este PC; activa «Mostrar todos los ajustes» en Ajustes para permitirlo",
+   "fr": "Au-delà des réglages recommandés pour ce PC ; activez « Afficher tous les réglages » dans les Réglages pour l’autoriser",
+   "de": "Über den empfohlenen Einstellungen dieses PCs; aktivieren Sie „Alle Einstellungen anzeigen“ in den Einstellungen, um es zuzulassen",
+   "pt-BR": "Acima das configurações recomendadas para este PC; ative “Mostrar todas as configurações” em Configurações para permitir",
+   "ru": "Выше рекомендованных настроек для этого ПК; включите «Показывать все настройки» в настройках, чтобы разрешить"
   },
   {
    "zh": "超分",
@@ -37833,6 +38418,32 @@
    "ru": "Пока нечего продолжать"
   },
   {
+   "zh": "还没有获得奖杯",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "還沒有獲得獎盃",
+   "en": "No trophies earned yet",
+   "ja": "まだトロフィーを獲得していません",
+   "ko": "아직 획득한 트로피가 없습니다",
+   "es": "Aún no has conseguido trofeos",
+   "fr": "Aucun trophée obtenu pour l’instant",
+   "de": "Noch keine Trophäen erhalten",
+   "pt-BR": "Nenhum troféu conquistado ainda",
+   "ru": "Трофеев пока нет"
+  },
+  {
+   "zh": "还没有连接 PlayStation 账号，请先保存 NPSSO 令牌",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "還沒有連接 PlayStation 帳號，請先儲存 NPSSO 權杖",
+   "en": "No PlayStation account connected yet. Save an NPSSO token first",
+   "ja": "PlayStation アカウントが未接続です。先に NPSSO トークンを保存してください",
+   "ko": "PlayStation 계정이 아직 연결되지 않았습니다. 먼저 NPSSO 토큰을 저장하세요",
+   "es": "Aún no hay ninguna cuenta de PlayStation conectada. Guarda primero un token NPSSO",
+   "fr": "Aucun compte PlayStation connecté. Enregistrez d’abord un jeton NPSSO",
+   "de": "Noch kein PlayStation-Konto verbunden. Speichern Sie zuerst ein NPSSO-Token",
+   "pt-BR": "Nenhuma conta PlayStation conectada ainda. Salve primeiro um token NPSSO",
+   "ru": "Аккаунт PlayStation ещё не подключён. Сначала сохраните токен NPSSO"
+  },
+  {
    "zh": "还没有配对的 PS5，先在「PS5 串流」里配对一次",
    "src": "qml/CaptureSourceDialog.qml",
    "zh-TW": "還沒有配對的 PS5，先在「PS5 串流」裡配對一次",
@@ -37870,6 +38481,19 @@
    "de": "Noch kein Aufnahmeverlauf",
    "pt-BR": "Ainda não há histórico de captura",
    "ru": "Истории захвата пока нет"
+  },
+  {
+   "zh": "这不像 NPSSO 令牌：应为 64 位字母和数字",
+   "src": "src/ui/TrophyModel.cpp",
+   "zh-TW": "這不像 NPSSO 權杖：應為 64 位字母和數字",
+   "en": "That doesn’t look like an NPSSO token. It should be 64 letters and numbers",
+   "ja": "NPSSO トークンではないようです。64 文字の英数字のはずです",
+   "ko": "NPSSO 토큰이 아닌 것 같습니다. 영문과 숫자 64자여야 합니다",
+   "es": "Eso no parece un token NPSSO. Debe tener 64 letras y números",
+   "fr": "Cela ne ressemble pas à un jeton NPSSO. Il doit comporter 64 lettres et chiffres",
+   "de": "Das sieht nicht nach einem NPSSO-Token aus. Es sollte aus 64 Buchstaben und Ziffern bestehen",
+   "pt-BR": "Isso não parece um token NPSSO. Ele deve ter 64 letras e números",
+   "ru": "Это не похоже на токен NPSSO. Он должен состоять из 64 букв и цифр"
   },
   {
    "zh": "这个微软账号还没有 Xbox 档案。请先在 xbox.com 用它登录一次，创建档案后再试。",
@@ -39744,6 +40368,48 @@
    "ru": "Переподключение"
   },
   {
+   "zh": "金",
+   "ctx": "trophy",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "金",
+   "en": "Gold",
+   "ja": "ゴールド",
+   "ko": "골드",
+   "es": "Oro",
+   "fr": "Or",
+   "de": "Gold",
+   "pt-BR": "Ouro",
+   "ru": "Золото"
+  },
+  {
+   "zh": "铜",
+   "ctx": "trophy",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "銅",
+   "en": "Bronze",
+   "ja": "ブロンズ",
+   "ko": "브론즈",
+   "es": "Bronce",
+   "fr": "Bronze",
+   "de": "Bronze",
+   "pt-BR": "Bronze",
+   "ru": "Бронза"
+  },
+  {
+   "zh": "银",
+   "ctx": "trophy",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "銀",
+   "en": "Silver",
+   "ja": "シルバー",
+   "ko": "실버",
+   "es": "Plata",
+   "fr": "Argent",
+   "de": "Silber",
+   "pt-BR": "Prata",
+   "ru": "Серебро"
+  },
+  {
    "zh": "链路中固定为最后一步；画布上可移动",
    "src": "qml/NodePage.qml",
    "zh-TW": "鏈路中固定為最後一步；畫布上可移動",
@@ -40015,6 +40681,19 @@
    "de": "Die Entrauschungsstärke liegt außerhalb des gültigen Bereichs",
    "pt-BR": "Intensidade de redução de ruído fora da faixa",
    "ru": "Сила шумоподавления вне допустимого диапазона"
+  },
+  {
+   "zh": "隐藏奖杯",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "隱藏獎盃",
+   "en": "Hidden trophy",
+   "ja": "隠しトロフィー",
+   "ko": "숨겨진 트로피",
+   "es": "Trofeo oculto",
+   "fr": "Trophée caché",
+   "de": "Versteckte Trophäe",
+   "pt-BR": "Troféu oculto",
+   "ru": "Скрытый трофей"
   },
   {
    "zh": "隐藏播放条",
@@ -42357,6 +43036,19 @@
    "ru": "Водитель по умолчанию (без переопределения)"
   },
   {
+   "zh": "验证中…",
+   "src": "qml/TrophiesPage.qml",
+   "zh-TW": "驗證中…",
+   "en": "Checking…",
+   "ja": "確認中…",
+   "ko": "확인 중…",
+   "es": "Comprobando…",
+   "fr": "Vérification…",
+   "de": "Wird geprüft…",
+   "pt-BR": "Verificando…",
+   "ru": "Проверка…"
+  },
+  {
    "zh": "验证运行库",
    "src": "qml/LiveTranslationDialog.qml",
    "zh-TW": "驗證執行庫",
@@ -42537,6 +43229,19 @@
    "de": "Hohe Bitrate und Streaming nur gehoben. Die Quelle erreicht bereits die Zielgröße, so dass sie nicht ausgeführt wurden; Verwenden Sie Standard, um die gleiche Größe wiederherzustellen.",
    "pt-BR": "Alta taxa de bits e Streaming apenas upscale. A fonte já atinge o tamanho do alvo, então eles não rodaram; use Standard para restaurar no mesmo tamanho.",
    "ru": "Высокий битрейт и потоковая передача только высококлассная. Источник уже достигает целевого размера, поэтому они не запускались; используйте Standard для восстановления при том же размере."
+  },
+  {
+   "zh": "高端",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "高階",
+   "en": "High-end",
+   "ja": "ハイエンド",
+   "ko": "고급",
+   "es": "Gama alta",
+   "fr": "Haut de gamme",
+   "de": "Oberklasse",
+   "pt-BR": "Avançada",
+   "ru": "Высокий"
   },
   {
    "zh": "高级设置：技术参数",
@@ -43983,6 +44688,19 @@
    "de": "Ordner",
    "pt-BR": "Pasta",
    "ru": "Папка"
+  },
+  {
+   "zh": "默认关闭。开启后显示超出本机推荐的选项，可能掉帧、增加延迟或显存不足；关闭时自动调回推荐范围",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "預設關閉。開啟後顯示超出本機建議的選項，可能掉幀、增加延遲或顯存不足；關閉時自動調回建議範圍",
+   "en": "Off by default. Shows options above this PC’s recommended range, which may drop frames, add latency or run out of VRAM; turning it off moves settings back into the recommended range",
+   "ja": "既定はオフ。オンにするとこの PC の推奨を超える選択肢も表示します。フレーム落ち、遅延の増加、VRAM 不足が起きる場合があります。オフに戻すと推奨範囲に自動で戻します",
+   "ko": "기본값은 꺼짐입니다. 켜면 이 PC의 권장 범위를 넘는 옵션도 표시되며, 프레임 드롭, 지연 증가, VRAM 부족이 생길 수 있습니다. 끄면 권장 범위로 자동으로 되돌립니다",
+   "es": "Desactivado de forma predeterminada. Muestra opciones por encima de lo recomendado para este PC, que pueden perder fotogramas, añadir latencia o agotar la VRAM; al desactivarlo, los ajustes vuelven al rango recomendado",
+   "fr": "Désactivé par défaut. Affiche les options au-delà de la plage recommandée pour ce PC, qui peuvent faire perdre des images, ajouter de la latence ou saturer la VRAM ; le désactiver ramène les réglages dans la plage recommandée",
+   "de": "Standardmäßig aus. Zeigt Optionen über dem empfohlenen Bereich dieses PCs, die Bilder auslassen, Latenz erhöhen oder den VRAM ausschöpfen können; beim Ausschalten werden die Einstellungen in den empfohlenen Bereich zurückgesetzt",
+   "pt-BR": "Desativado por padrão. Mostra opções acima do recomendado para este PC, que podem perder quadros, aumentar a latência ou esgotar a VRAM; ao desativar, as configurações voltam à faixa recomendada",
+   "ru": "По умолчанию выключено. Показывает варианты выше рекомендованных для этого ПК: возможны пропуски кадров, рост задержки или нехватка видеопамяти; при выключении настройки возвращаются в рекомендуемый диапазон"
   }
  ]
 }

@@ -12,7 +12,7 @@ inline constexpr bool kStreaming = false;       // PS5 / PC / Xbox streaming
 inline constexpr bool kScreen = false;          // screen capture
 inline constexpr bool kVirtualCamera = false;
 inline constexpr bool kBeauty = false;          // beauty filter (left out of the add-effect menus)
-inline constexpr bool kUpdates = false;         // update check
+inline constexpr bool kUpdates = true;          // update check; still off unless CMake NICX_UPDATE_REPO is set
 inline constexpr bool kStartupMusic = false;
 
 } // namespace veyra::ui::capture_only

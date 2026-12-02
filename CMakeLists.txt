@@ -151,6 +151,11 @@ target_link_libraries(veyra_screen_text_tests PRIVATE veyra_base)
 add_executable(veyra_caption_presenter_tests tests/unit/CaptionPresenterTests.cpp)
 target_compile_features(veyra_caption_presenter_tests PRIVATE cxx_std_20)
 
+# NicxPlayer: GPU tier detection and recommended-setting caps (header only, no Qt).
+add_executable(veyra_hardware_profile_tests tests/unit/HardwareProfileTests.cpp)
+target_compile_features(veyra_hardware_profile_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_hardware_profile_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 add_executable(veyra_export_timeline_tests tests/unit/ExportTimelineTests.cpp)
 target_compile_features(veyra_export_timeline_tests PRIVATE cxx_std_20)
 target_link_libraries(veyra_export_timeline_tests PRIVATE veyra_base)
@@ -244,7 +249,9 @@ add_library(veyra_ngx STATIC
   src/ngx/NvapiArchSpoof.cpp
   src/ngx/DlssgTransfusion.cpp
 )
-  set_source_files_properties(src/ngx/compat/hde/hde64.c PROPERTIES LANGUAGE CXX)
+  # hde64 is vendored third-party code: its intentional assignment-in-condition
+  # (C4706) must not fail the strict /W4 /WX policy of veyra_ngx.
+  set_source_files_properties(src/ngx/compat/hde/hde64.c PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "/wd4706")
   veyra_apply_warnings(veyra_ngx)
   target_compile_features(veyra_ngx PUBLIC cxx_std_20)
   target_link_libraries(veyra_ngx PUBLIC veyra_base veyra_gfx d3d11)
@@ -1386,6 +1393,18 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   else()
     message(STATUS "WebView2 SDK not found: the map key opens the system browser")
   endif()
+  # NicxPlayer Trophies page: the player's GTA VI trophies from PSN (TrophyModel.h).
+  # The NPSSO token lives in Windows Credential Manager (advapi32).
+  add_library(veyra_trophy_model STATIC src/ui/TrophyModel.cpp include/veyra/ui/TrophyModel.h include/veyra/ui/TrophyLogic.h)
+  set_target_properties(veyra_trophy_model PROPERTIES AUTOMOC ON)
+  target_compile_features(veyra_trophy_model PUBLIC cxx_std_20)
+  target_compile_options(veyra_trophy_model PRIVATE /utf-8)
+  target_compile_definitions(veyra_trophy_model PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  target_include_directories(veyra_trophy_model PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(veyra_trophy_model PUBLIC veyra_base Qt6::Core Qt6::Gui Qt6::Network PRIVATE advapi32)
+  add_executable(veyra_trophy_logic_tests tests/unit/TrophyLogicTests.cpp)
+  target_compile_features(veyra_trophy_logic_tests PRIVATE cxx_std_20)
+  target_include_directories(veyra_trophy_logic_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
   add_executable(veyra_startup_music_tests tests/qml/StartupMusicTests.cpp)
   target_link_libraries(veyra_startup_music_tests PRIVATE veyra_startup_music)
   set(VEYRA_UPDATE_PUBLIC_KEY "" CACHE STRING "Ed25519 release verification key as 64 lowercase hex digits")
@@ -1395,10 +1414,18 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
      (NOT veyra_update_key_length EQUAL 64 OR NOT VEYRA_UPDATE_PUBLIC_KEY MATCHES "^[0-9a-f]+$"))
     message(FATAL_ERROR "VEYRA_UPDATE_PUBLIC_KEY must be a 32-byte Ed25519 public key in lowercase hex")
   endif()
+  # nicx: the GitHub repository ("owner/name") whose Releases this build checks and
+  # downloads updates from. Empty keeps the update check off, so a build never
+  # offers another project's releases.
+  set(NICX_UPDATE_REPO "" CACHE STRING "GitHub owner/name that NicxPlayer updates from (empty = updates off)")
+  if(NICX_UPDATE_REPO AND NOT NICX_UPDATE_REPO MATCHES "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
+    message(FATAL_ERROR "NICX_UPDATE_REPO must look like owner/name, for example nicx/NicxPlayer")
+  endif()
   find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
   add_library(veyra_portable_manifest STATIC src/base/PortableUpdateManifest.cpp)
   target_compile_features(veyra_portable_manifest PUBLIC cxx_std_20)
-  target_compile_definitions(veyra_portable_manifest PRIVATE VEYRA_UPDATE_PUBLIC_KEY="${VEYRA_UPDATE_PUBLIC_KEY}")
+  target_compile_definitions(veyra_portable_manifest PRIVATE VEYRA_UPDATE_PUBLIC_KEY="${VEYRA_UPDATE_PUBLIC_KEY}"
+    VEYRA_UPDATE_REPO="${NICX_UPDATE_REPO}")
   if(VEYRA_UPDATE_TEST_PORT)
     if(NOT VEYRA_UPDATE_TEST_PORT MATCHES "^[1-9][0-9]*$" OR VEYRA_UPDATE_TEST_PORT GREATER 65535
        OR NOT VEYRA_DISPLAY_VERSION MATCHES "-.*test")
@@ -1631,7 +1658,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   # Reserve only: pages are committed as they are touched.
   target_link_options(veyra_qml_ui PRIVATE /STACK:8388608)
   # Qt6::CorePrivate only for QUnifiedTimer's slow mode behind --slow-animations.
-  target_link_libraries(veyra_qml_ui PRIVATE veyra_qml_bridge veyra_engine veyra_startup_music veyra_map_popup Qt6::CorePrivate dbghelp ole32 rstrtmgr)
+  target_link_libraries(veyra_qml_ui PRIVATE veyra_qml_bridge veyra_engine veyra_startup_music veyra_map_popup veyra_trophy_model Qt6::CorePrivate dbghelp ole32 rstrtmgr)
 
   add_executable(veyra_qml_data_tests tests/unit/QmlDataDirectoryTests.cpp src/ui/QmlDataDirectory.cpp)
   add_executable(veyra_capture_capability_tests tests/unit/CaptureCapabilityTests.cpp)

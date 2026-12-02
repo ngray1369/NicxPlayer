@@ -330,6 +330,10 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             if(p.contains(QLatin1String(pair.first))){const bool value=p.value(QLatin1String(pair.first)).toBool();changed|=*pair.second!=value;*pair.second=value;}
         if(p.contains("captureAudioIngress")){const int value=p.value("captureAudioIngress").toInt();if(value>=0&&value<=2){changed|=int(s.captureAudio)!=value;s.captureAudio=static_cast<engine::CaptureAudioIngress>(value);}}
         if(p.contains("captureBufferMode")){const int value=p.value("captureBufferMode").toInt();if(value>=0&&value<=2){changed|=int(s.captureBuffer)!=value;s.captureBuffer=static_cast<source::CaptureBufferMode>(value);}}
+        // NicxPlayer: lowest-latency default when the user never picked a buffer
+        // mode. Auto keeps 2-3 driver buffers (33-50 ms at 60 fps); Minimum asks
+        // for one. A saved choice above always wins.
+        else if(s.captureBuffer!=source::CaptureBufferMode::Minimum){s.captureBuffer=source::CaptureBufferMode::Minimum;changed=true;}
         if (changed && !impl_->commit(std::move(s))) veyra::log::warn("ui-prefs", "saved global controls not accepted");
     }
     // Presentation (低延迟队列 / 显示同步 / 输出上限) and the picture aspect.
@@ -352,6 +356,12 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             pr.outputRate = static_cast<engine::OutputRateMode>(std::clamp(saved.value(QStringLiteral("outputRate")).toInt(), 0, 2));
             pr.customFps = std::clamp(saved.value(QStringLiteral("customFps"), 60.0).toDouble(), 1.0, 1000.0);
             pr.variableRefresh = saved.value(QStringLiteral("vrr")).toBool();
+        } else if (nvidiaLowLatencyAvailable()) {
+            // NicxPlayer: no saved presentation yet. Start with NVIDIA low
+            // latency on (one-deep queue + Reflex); display sync stays Automatic,
+            // which never waits for VSync. The user can turn it off in settings.
+            pr.nvidiaLowLatency = engine::NvidiaLowLatency::On;
+            engine::syncNvidiaLowLatencyQueue(pr, true);
         }
         if (pr.valid()) impl_->engine.requestPresentation(pr);
         impl_->aspectMode = std::clamp(impl_->prefs.value(QStringLiteral("aspect")).toInt(), 0, 6);
@@ -368,6 +378,9 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             emit notice(tr("当前修改尚未保存：") + uiText(impl_->facade.error()), true);
         }
     });
+    // NicxPlayer: saved settings above this PC's recommended tier are lowered
+    // once at start (after the save timer is wired, so the result is kept).
+    applyHardwareLimits();
     // 60 Hz ceiling, and it does nothing at all when the snapshot is unchanged.
     impl_->hdrMemorySaveTimer=new QTimer(this);
     impl_->hdrMemorySaveTimer->setSingleShot(true);impl_->hdrMemorySaveTimer->setInterval(400);

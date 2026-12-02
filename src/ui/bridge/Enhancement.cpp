@@ -46,6 +46,7 @@ bool QmlPlayerBridge::dualSrEnabled() const { return settings().dualSrEnabled; }
 // Double SR takes every SR backend (user 2026-11-08: DLSS SR and FSR as well).
 void QmlPlayerBridge::setDualSrEnabled(bool enabled){
     auto s=settings();if(s.dualSrEnabled==enabled)return;
+    if(enabled&&!dualSrAllowed()){emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"),true);return;}
     s.dualSrEnabled=enabled;
     if(enabled){
         // A kept second algorithm this adapter cannot run follows the base
@@ -62,6 +63,7 @@ int QmlPlayerBridge::dualSrTargetIndex() const {
 }
 void QmlPlayerBridge::setDualSrTargetIndex(int index){
     if(index<1||index>6)return;
+    if(!srTargetAllowed(index)){emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"),true);return;}
     const pipeline::SrTarget targets[]={pipeline::SrTarget::Qhd,pipeline::SrTarget::Uhd4K,pipeline::SrTarget::Uhd8K,pipeline::SrTarget::Uhd5K,pipeline::SrTarget::Uhd6K,pipeline::SrTarget::Uhd7K};
     auto s=settings();s.dualSrTarget=targets[index-1];if(impl_->commit(s))emit settingsChanged();
 }
@@ -1142,6 +1144,9 @@ void QmlPlayerBridge::setFgMultiplier(int multiplier) {
     const bool legal = std::find(choices.begin(),choices.end(),uint32_t(std::max(multiplier,0)))!=choices.end();
     if (!legal || multiplier > fgMaxMultiplier()) {
         emit notice(tr("补帧倍率超出当前后端范围"), true); return;
+    }
+    if (!hardwareLimits(showAllSettings()).fgMultiplierAllowed(multiplier)) {
+        emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"), true); return;
     }
     auto& chain = impl_->chain;
     auto* node = chain.firstOf(engine::EffectType::FrameGeneration);

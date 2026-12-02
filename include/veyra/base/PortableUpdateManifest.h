@@ -23,6 +23,10 @@ struct UpdatePackage {
 };
 
 QByteArray updatePublicKey();
+// nicx: "owner/name" of the GitHub repository updates come from (CMake NICX_UPDATE_REPO).
+// Empty means this build has no update source: the release URLs below are empty and
+// the update check stays off.
+QString updateRepository();
 QString releaseVersion(const QString& displayVersion);
 enum class DownloadRoute { GitHub, GhProxy, GhFast };
 std::optional<DownloadRoute> parseDownloadRoute(const QString& name);

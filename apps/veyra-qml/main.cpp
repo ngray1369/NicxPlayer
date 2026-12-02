@@ -72,6 +72,7 @@
 #include "../../src/ui/AsrWorker.h"
 #include "veyra/ui/StartupMusic.h"
 #include "veyra/ui/MapPopup.h"
+#include "veyra/ui/TrophyModel.h"
 #include "veyra/ui/CaptureOnly.h"
 #include "veyra/ui/ThumbnailProvider.h"
 #include "veyra/ui/UiLanguage.h"
@@ -943,8 +944,11 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     });
     // GTA 6 map popup (M key / dock button). Before the engine, so it outlives QML.
     ui::MapPopup mapPopup(dataDirectory);
+    // GTA VI trophies page (PSN). Before the engine, so it outlives QML.
+    ui::TrophyModel trophyModel(dataDirectory);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("vyMap"), &mapPopup);
+    engine.rootContext()->setContextProperty(QStringLiteral("vyTrophies"), &trophyModel);
     engine.rootContext()->setContextProperty(QStringLiteral("vySoftwareUi"), softwareUi);
     auto* thumbnails = new ui::ThumbnailProvider;
     engine.addImageProvider(QStringLiteral("veyra-thumb"), thumbnails);

@@ -1001,6 +1001,29 @@ VPage {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
+                    // NicxPlayer: recommended settings for the detected GPU.
+                    VGroup {
+                        VRow {
+                            label: qsTr("本机显卡")
+                            hint: qsTr("按显卡型号和显存给出推荐范围；超分尺寸、补帧倍率、VFG 质量和双重超分只显示本机能稳定运行的选项")
+                            Text {
+                                objectName: "set-hardware-summary"
+                                text: veyra.hardwareSummary
+                                color: Theme.t1
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsBody
+                            }
+                        }
+                        VRow {
+                            label: qsTr("显示全部设置")
+                            hint: qsTr("默认关闭。开启后显示超出本机推荐的选项，可能掉帧、增加延迟或显存不足；关闭时自动调回推荐范围")
+                            VSwitch {
+                                objectName: "set-show-all-settings"
+                                checked: veyra.showAllSettings
+                                onToggled: v => veyra.showAllSettings = v
+                            }
+                        }
+                    }
                     VGroup {
                         VRow {
                             label: qsTr("GPU 优先级")
@@ -1464,7 +1487,7 @@ VPage {
                     }
                     VGroup {
                         VRow {
-                            visible: Theme.featureUpdates
+                            visible: Theme.featureUpdates && veyra.updates.available
                             label: qsTr("下载线路")
                             hint: qsTr("镜像失败时自动改用 GitHub 直连。")
                             VSelect {
@@ -1480,7 +1503,7 @@ VPage {
                             }
                         }
                         VRow {
-                            visible: Theme.featureUpdates
+                            visible: Theme.featureUpdates && veyra.updates.available
                             label: qsTr("检查更新")
                             hint: veyra.updates.latestVersion.length > 0
                                   ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)

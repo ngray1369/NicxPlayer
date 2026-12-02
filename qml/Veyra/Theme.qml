@@ -19,7 +19,7 @@ QtObject {
     readonly property bool featureVirtualCamera: false
     readonly property bool featureSubtitles: false      // subtitles and live translation
     readonly property bool featureBeauty: false         // beauty filter and portrait backgrounds
-    readonly property bool featureUpdates: false        // update check and banner
+    readonly property bool featureUpdates: true         // update check and banner; shown only when the build sets NICX_UPDATE_REPO (veyra.updates.available)
     readonly property bool featureSponsor: false        // sponsor / donation panel
     readonly property bool featureStartupMusic: false
 

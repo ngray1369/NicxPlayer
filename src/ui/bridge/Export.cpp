@@ -259,6 +259,7 @@ int QmlPlayerBridge::srTargetIndex() const {
 }
 void QmlPlayerBridge::setSrTargetIndex(int index) {
     if(index<1||index>6)return;
+    if(!srTargetAllowed(index)){emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"),true);return;}
     auto s = settings();
     pipeline::SrTarget want = pipeline::SrTarget::Uhd4K;
     switch (index) {

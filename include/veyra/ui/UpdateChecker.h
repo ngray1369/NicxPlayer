@@ -15,6 +15,8 @@ class UpdateChecker final : public QObject {
     Q_PROPERTY(QString latestVersion READ latestVersion NOTIFY releaseChanged)
     Q_PROPERTY(QUrl releaseUrl READ releaseUrl NOTIFY releaseChanged)
     Q_PROPERTY(veyra::ui::PortableUpdate* portable READ portableUpdate CONSTANT)
+    // nicx: true when this build has an update source (CMake NICX_UPDATE_REPO).
+    Q_PROPERTY(bool available READ available CONSTANT)
 public:
     explicit UpdateChecker(QString currentVersion, QObject* parent = nullptr,
         QUrl endpoint = veyra::portable::releaseApiUrl(),
@@ -24,6 +26,7 @@ public:
     QString latestVersion() const { return latestVersion_; }
     QUrl releaseUrl() const { return releaseUrl_; }
     PortableUpdate* portableUpdate() { return &portable_; }
+    bool available() const;
     void setDownloadRoute(veyra::portable::DownloadRoute route);
     Q_INVOKABLE void startAutomaticCheck();
     Q_INVOKABLE void check(bool manual = true);

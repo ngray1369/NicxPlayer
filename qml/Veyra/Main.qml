@@ -41,7 +41,7 @@ Window {
     // Every navigation goes through here: "专业" means the node page while the
     // node configuration is active, so the dock never drops into the list UI.
     // Pages with no picture of their own (the video window is hidden there).
-    function plainPage(p) { return p === "home" || p === "set" || p === "lib" }
+    function plainPage(p) { return p === "home" || p === "set" || p === "lib" || p === "trophy" }
     function goPageTarget(p) { return p === "pro" && veyra.nodeMode === 1 ? "node" : p }
     function goPage(p) {
         const target = goPageTarget(p)
@@ -351,6 +351,7 @@ Window {
             }
         }
         LibraryPage { id: libraryPage; pageId: "lib"; home: pages; onRequestPage: p => root.goPage(p) }
+        TrophiesPage { id: trophiesPage; pageId: "trophy"; home: pages; onRequestPage: p => root.goPage(p) }
         ExportPage { id: exportPage; pageId: "exp"; home: pages; onRequestPage: p => root.goPage(p) }
         SettingsPage {
             id: settingsPage

@@ -130,6 +130,11 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(bool captureBlackmagicDevice READ captureBlackmagicDevice NOTIFY captureChanged)
     Q_PROPERTY(bool captureForceSdr READ captureForceSdr WRITE setCaptureForceSdr NOTIFY settingsChanged)
     Q_PROPERTY(bool amdNrGpu READ amdNrGpu CONSTANT)
+    // NicxPlayer hardware-recommended settings (veyra/ui/HardwareProfile.h).
+    Q_PROPERTY(QString hardwareSummary READ hardwareSummary NOTIFY preferencesChanged)
+    Q_PROPERTY(QString hardwareTier READ hardwareTier NOTIFY preferencesChanged)
+    Q_PROPERTY(bool showAllSettings READ showAllSettings WRITE setShowAllSettings NOTIFY preferencesChanged)
+    Q_PROPERTY(bool dualSrAllowed READ dualSrAllowed NOTIFY preferencesChanged)
     Q_PROPERTY(QVariantMap effectCapabilities READ effectCapabilities NOTIFY effectCapabilitiesChanged)
     Q_PROPERTY(QVariantList nrRuntimeChoices READ nrRuntimeChoices NOTIFY effectCapabilitiesChanged)
     Q_PROPERTY(QVariantList srBackendChoices READ srBackendChoices NOTIFY effectCapabilitiesChanged)
@@ -671,6 +676,16 @@ public:
     Q_INVOKABLE void addPlaylistFolderDialog();
     Q_INVOKABLE void openDroppedUrls(const QList<QUrl>& urls);
     bool amdNrGpu() const;
+    QString hardwareSummary() const;
+    QString hardwareTier() const;
+    bool showAllSettings() const;
+    void setShowAllSettings(bool value);
+    bool dualSrAllowed() const;
+    // Whether a choice fits this PC's tier (always true with "show all settings").
+    Q_INVOKABLE bool srTargetAllowed(int id) const;
+    Q_INVOKABLE bool vfgQualityAllowed(int quality) const;
+    // Lowers saved settings above this PC's tier; returns whether anything changed.
+    bool applyHardwareLimits();
     QVariantMap effectCapabilities() const;
     QVariantList nrRuntimeChoices() const;
     QVariantList srBackendChoices() const;

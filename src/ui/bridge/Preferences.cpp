@@ -53,7 +53,7 @@ void QmlPlayerBridge::setInitialPage(const QString& value) {
 QString QmlPlayerBridge::currentPage() const { return impl_->currentPage; }
 void QmlPlayerBridge::setCurrentPage(const QString& value) {
     impl_->currentPage = value;
-    static const QStringList remembered{"home", "min", "pro", "node", "set", "exp", "lib"};
+    static const QStringList remembered{"home", "min", "pro", "node", "set", "exp", "lib", "trophy"};
     if (remembered.contains(value) && impl_->prefString("lastPage") != value) {
         impl_->prefs["lastPage"] = value == QLatin1String("node") ? QStringLiteral("pro") : value;
         impl_->savePrefs();
@@ -635,7 +635,10 @@ void QmlPlayerBridge::openFeedbackPage() {
     emit notice(tr("诊断信息已复制，可直接粘贴到反馈里"), false);
 }
 void QmlPlayerBridge::openReleasesPage() {
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Likely7/Veyra-NRVideo/releases")));
+    // nicx: this build's own Releases when it has an update source.
+    const auto repository = portable::updateRepository();
+    QDesktopServices::openUrl(QUrl(repository.isEmpty() ? QStringLiteral("https://github.com/Likely7/Veyra-NRVideo/releases")
+                                                         : QStringLiteral("https://github.com/") + repository + QStringLiteral("/releases")));
 }
 bool QmlPlayerBridge::openSponsorLink(const QString& id) {
     // The author's pages as the author gave them (2026-10-19); the page shows buttons,

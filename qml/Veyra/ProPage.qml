@@ -2065,7 +2065,8 @@ VPage {
                                 VSelect {
                                     objectName: "list-vfg-quality"
                                     options: [{id:"0",label:qsTr("低")},{id:"1",label:qsTr("中")},{id:"2",label:qsTr("高")},{id:"3",label:qsTr("高+中")},{id:"4",label:qsTr("高+低")},{id:"5",label:qsTr("中+低")}]
-                                    value: options[veyra.vfgQuality].label
+                                        .filter(o => veyra.showAllSettings || veyra.vfgQualityAllowed(Number(o.id)))
+                                    value: (options.find(o => o.id === String(veyra.vfgQuality)) || options[0]).label
                                     onPicked: id => veyra.vfgQuality = Number(id)
                                 }
                             }

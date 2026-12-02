@@ -148,6 +148,7 @@ QVariantList QmlPlayerBridge::fgMultiplierChoices() const {
     for (const auto choice : choices) {
         const int m = int(choice);
         if (m < 2 || m > ceiling) continue;
+        if (!hardwareLimits(showAllSettings()).fgMultiplierAllowed(m)) continue; // NicxPlayer tier cap
         QVariantMap item;
         item["id"] = QString::number(m);
         item["label"] = QString::number(m) + QStringLiteral("X");
@@ -159,6 +160,7 @@ QVariantList QmlPlayerBridge::fgMultiplierChoices() const {
 int QmlPlayerBridge::vfgQuality()const{return int(settings().vfgQuality);}
 void QmlPlayerBridge::setVfgQuality(int value){
     if(value<0||uint32_t(value)>=engine::kVfgQualityCount)return;auto s=settings();if(s.vfgQuality==uint32_t(value))return;
+    if(!vfgQualityAllowed(value)){emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"),true);return;}
     s.vfgQuality=uint32_t(value);
     if(!impl_->commit(s)){emit notice(tr("VFG 质量设置未被接受，原设置保留"),true);return;}
     emit settingsChanged();emitChainChanged();
@@ -502,7 +504,7 @@ void QmlPlayerBridge::maybeApplyFgAutoMultiplier() {
     }
 
     // 源帧率低于上限：按公式挑档，让它刚好打满上限。
-    const unsigned ceiling = unsigned(std::clamp(fgMaxMultiplier(), 2, 8));
+    const unsigned ceiling = unsigned(std::clamp(std::min(fgMaxMultiplier(), hardwareLimits(showAllSettings()).maxFgMultiplier), 2, 8));
     const unsigned wanted = engine::displayFgAutoMultiplier(backend, sourceFps, targetFps, ceiling);
     if (wanted == 0) {
         veyra::log::info("fg-auto", std::format("no usable step backend={} source={:.3f} target={:.3f} ceiling={} (multiplier kept)",
@@ -574,6 +576,9 @@ void QmlPlayerBridge::applyFgMultiplier(int multiplier) {
     const bool legal = std::find(choices.begin(),choices.end(),uint32_t(std::max(multiplier,0)))!=choices.end();
     if (!legal || multiplier > fgMaxMultiplier()) {
         emit notice(tr("补帧倍率超出当前后端范围"), true); return;
+    }
+    if (!hardwareLimits(showAllSettings()).fgMultiplierAllowed(multiplier)) {
+        emit notice(tr("超出本机推荐设置；可在设置中开启“显示全部设置”"), true); return;
     }
     auto& chain = impl_->chain;
     auto* node = chain.firstOf(engine::EffectType::FrameGeneration);

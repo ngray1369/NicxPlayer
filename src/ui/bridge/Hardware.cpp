@@ -56,6 +56,72 @@ unsigned normalizeFgMultiplier(unsigned value,engine::FrameGenerationBackend bac
 }
 bool QmlPlayerBridge::amdNrGpu() const { return primaryGpuVendor()==0x1002; }
 
+// ---- NicxPlayer: hardware-recommended settings ------------------------------
+ui::hardware::Gpu engineGpu() {
+    const auto* d = engineAdapterDesc();
+    if (!d) return {};
+    return ui::hardware::parseGpu(d->VendorId, std::wstring_view(d->Description), d->DedicatedVideoMemory);
+}
+ui::hardware::Limits hardwareLimits(bool showAll) {
+    return showAll ? ui::hardware::unlimited() : ui::hardware::limitsFor(ui::hardware::tierFor(engineGpu()));
+}
+QString QmlPlayerBridge::hardwareTier() const { return QString::fromLatin1(ui::hardware::tierKey(ui::hardware::tierFor(engineGpu()))); }
+QString QmlPlayerBridge::hardwareSummary() const {
+    const auto* d = engineAdapterDesc();
+    if (!d) return tr("未检测到显卡");
+    QString tier;
+    switch (ui::hardware::tierFor(engineGpu())) {
+    case ui::hardware::Tier::Entry: tier = tr("入门"); break;
+    case ui::hardware::Tier::Mid: tier = tr("中端"); break;
+    case ui::hardware::Tier::High: tier = tr("高端"); break;
+    case ui::hardware::Tier::Ultra: tier = tr("旗舰"); break;
+    }
+    const double gb = double(d->DedicatedVideoMemory) / (1024.0 * 1024.0 * 1024.0);
+    return QString::fromWCharArray(d->Description).trimmed() + QStringLiteral(" · ") +
+           QString::number(gb, 'f', 0) + QStringLiteral(" GB · ") + tier;
+}
+bool QmlPlayerBridge::showAllSettings() const { return impl_->prefBool("showAllSettings", false); }
+void QmlPlayerBridge::setShowAllSettings(bool value) {
+    if (showAllSettings() == value) return;
+    impl_->prefs["showAllSettings"] = value;
+    if (!impl_->savePrefs()) emit notice(tr("设置保存失败，请检查配置目录是否可写"), true);
+    veyra::log::info("hardware-limits", std::format("showAll={} tier={}", value, ui::hardware::tierKey(ui::hardware::tierFor(engineGpu()))));
+    // Turning the caps back on lowers anything above them right away.
+    if (!value && applyHardwareLimits()) emit notice(tr("已按本机推荐调整超出范围的设置"), false);
+    emit preferencesChanged();
+    emit fgChoicesChanged();
+}
+bool QmlPlayerBridge::dualSrAllowed() const { return hardwareLimits(showAllSettings()).dualSr; }
+bool QmlPlayerBridge::srTargetAllowed(int id) const { return hardwareLimits(showAllSettings()).srTargetAllowed(id); }
+bool QmlPlayerBridge::vfgQualityAllowed(int quality) const { return hardwareLimits(showAllSettings()).vfgQualityAllowed(quality); }
+bool QmlPlayerBridge::applyHardwareLimits() {
+    const auto limits = hardwareLimits(showAllSettings());
+    // UI target ids 1..6, the same order as setSrTargetIndex / setDualSrTargetIndex.
+    constexpr pipeline::SrTarget kTargets[] = {pipeline::SrTarget::Qhd, pipeline::SrTarget::Uhd4K, pipeline::SrTarget::Uhd8K,
+                                               pipeline::SrTarget::Uhd5K, pipeline::SrTarget::Uhd6K, pipeline::SrTarget::Uhd7K};
+    auto s = settings();
+    bool lowered = false;
+    if (const int id = srTargetIndex(); id > 0 && !limits.srTargetAllowed(id)) { s.srTarget = kTargets[limits.clampSrTarget(id) - 1]; lowered = true; }
+    if (const int id = dualSrTargetIndex(); id > 0 && !limits.srTargetAllowed(id)) { s.dualSrTarget = kTargets[limits.clampSrTarget(id) - 1]; lowered = true; }
+    if (s.dualSrEnabled && !limits.dualSr) { s.dualSrEnabled = false; lowered = true; }
+    if (!limits.vfgQualityAllowed(int(s.vfgQuality))) { s.vfgQuality = uint32_t(limits.clampVfgQuality(int(s.vfgQuality))); lowered = true; }
+    bool changed = false;
+    if (lowered) {
+        if (impl_->commit(std::move(s))) { changed = true; emit settingsChanged(); }
+        else veyra::log::warn("hardware-limits", "lowered settings not accepted; saved values kept");
+    }
+    auto& chain = impl_->chain;
+    if (chain.fgMultiplier > uint32_t(limits.maxFgMultiplier)) {
+        const auto before = chain.fgMultiplier;
+        chain.fgMultiplier = uint32_t(std::max(2, limits.maxFgMultiplier));
+        if (impl_->revalidate(true)) { changed = true; emit settingsChanged(); emitChainChanged(); }
+        else { chain.fgMultiplier = before; impl_->revalidate(); veyra::log::warn("hardware-limits", "lowered FG multiplier not accepted; saved value kept"); }
+    }
+    if (changed) veyra::log::info("hardware-limits", std::format("tier={} lowered saved settings to the recommended range",
+        ui::hardware::tierKey(ui::hardware::tierFor(engineGpu()))));
+    return changed;
+}
+
 ui::EffectGpu effectGpu() {
     ui::EffectGpu result;
     const auto* d = engineAdapterDesc();
@@ -263,11 +329,14 @@ QVariantList QmlPlayerBridge::srBackendChoices() const {
     // RTX Video SR families take string ids (srAlgorithmOf); the tier is chosen
     // separately. Availability follows each family's runtime.
     struct Entry { QString id; int capability; QString label; };
-    for (const auto& entry : std::initializer_list<Entry>{{"0", 0, "DLSS SR"}, {"rtx", 4, tr("RTX 视频超分 · 标准")},
+    // A named array, not a braced std::initializer_list<Entry> temporary in the
+    // range-for: MSVC 19.38 hit an internal compiler error (C1001) on the latter.
+    const Entry entries[] = {{"0", 0, "DLSS SR"}, {"rtx", 4, tr("RTX 视频超分 · 标准")},
             {"rtx-hb", 16, tr("RTX 视频超分 · 高码率")}, {"rtx-st", 21, tr("RTX 视频超分 · 流媒体")},
             {"5", 5, effectGpu().vendor == 0x1002 ? tr("FSR 3.1 / 4 · 自动兼容") : QString("FSR 3.1")},
             {QString::number(engine::kVideoSrNis), engine::kVideoSrNis, "NVIDIA NIS"},
-            {QString::number(engine::kVideoSrAmf10), engine::kVideoSrAmf10, "AMD VideoSR 1.0"}}) {
+            {QString::number(engine::kVideoSrAmf10), engine::kVideoSrAmf10, "AMD VideoSR 1.0"}};
+    for (const auto& entry : entries) {
         const auto cap = caps.value("sr" + QString::number(entry.capability)).toMap();
         choices << QVariantMap{{"id", entry.id}, {"label", entry.label}, {"disabled", !cap.value("available").toBool()}, {"note", cap.value("reason")}};
     }

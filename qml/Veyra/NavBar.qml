@@ -30,6 +30,7 @@ Rectangle {
         { id: "min", label: qsTr("直播") },
         { id: "pro", label: qsTr("增强", "page") },
         { id: "lib", label: qsTr("媒体库") },
+        { id: "trophy", label: qsTr("奖杯") },
         { id: "set", label: qsTr("设置") }
     ]
 
