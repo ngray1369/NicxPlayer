@@ -10,15 +10,19 @@ Nothing outside <source>\out\installer-work and <source>\out\installer is writte
 #>
 [CmdletBinding()]
 param(
-    [string]$Build   = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\out\build\nicx')),
+    [string]$Build   = '',   # default: <source>\out\build\nicx
     [string]$AppDir  = 'C:\veyra-dev\app',
     [string]$QtBin   = 'C:\veyra-dev\qt\6.8.3\msvc2022_64\bin',
     [string]$FfBin   = 'C:\veyra-dev\v\installed\x64-windows\bin',
-    [string]$WorkDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\out\installer-work'))
+    [string]$WorkDir = ''    # default: <source>\out\installer-work
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3
 $Source = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+# Windows PowerShell 5.1 leaves $PSScriptRoot empty while it evaluates parameter
+# defaults, so the in-repo defaults are filled in here.
+if (-not $Build)   { $Build   = Join-Path $Source 'out\build\nicx' }
+if (-not $WorkDir) { $WorkDir = Join-Path $Source 'out\installer-work' }
 $Stage  = Join-Path $WorkDir 'stage'
 $Output = Join-Path $Source 'out\installer'
 $Marker = 'nicxplayer-installation.txt'

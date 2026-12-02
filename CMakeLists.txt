@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(veyra VERSION 2.2.1 LANGUAGES C CXX)
+project(veyra VERSION 2.2.2 LANGUAGES C CXX)
 
 # The Windows runtime needs the resource compiler; Linux does not have one.
 if(WIN32)
@@ -1415,9 +1415,9 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
     message(FATAL_ERROR "VEYRA_UPDATE_PUBLIC_KEY must be a 32-byte Ed25519 public key in lowercase hex")
   endif()
   # nicx: the GitHub repository ("owner/name") whose Releases this build checks and
-  # downloads updates from. Empty keeps the update check off, so a build never
-  # offers another project's releases.
-  set(NICX_UPDATE_REPO "" CACHE STRING "GitHub owner/name that NicxPlayer updates from (empty = updates off)")
+  # downloads updates from. Set it empty (-DNICX_UPDATE_REPO=) to turn the update
+  # check off, for example in a fork that has no releases of its own.
+  set(NICX_UPDATE_REPO "ngray1369/NicxPlayer" CACHE STRING "GitHub owner/name that NicxPlayer updates from (empty = updates off)")
   if(NICX_UPDATE_REPO AND NOT NICX_UPDATE_REPO MATCHES "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
     message(FATAL_ERROR "NICX_UPDATE_REPO must look like owner/name, for example nicx/NicxPlayer")
   endif()
