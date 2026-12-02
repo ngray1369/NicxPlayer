@@ -1,7 +1,11 @@
-// 首页 for nicx (2026-12-01; mockup artboard "Home"): a title, one wide card per
-// source (the capture card in this build) with Format… and Start, a row of quiet
-// shortcuts (recordings, screenshots, the capture guide), recent files when the
-// file feature is on, and the keys worth remembering at the foot.
+// 首页 for NicxPlayer (Aurora, 2026-12-02): a greeting and a title, one wide card per
+// source (the capture card in this build) with Format… and Start, a row of shortcut
+// tiles (recordings, screenshots, the capture guide), recent files when the file
+// feature is on, and the keys worth remembering at the foot.
+//
+// Motion: the greeting, the source cards and the tiles rise in one after another when
+// the page is switched to (VRise); cards lift and light a gradient edge under the
+// pointer; every press squashes with the spring curve.
 //
 // The page API Main.qml and the onboarding tour use is unchanged: captureCard(),
 // sourceViewport, onboardingEntry, wordmarkItem / introHold and requestSponsor.
@@ -18,7 +22,7 @@ VPage {
     signal requestLibrary(string kind)   // "clips" or "shots": the Library page
     readonly property Item onboardingEntry: guideEntry
     readonly property alias sourceViewport: homeScroll
-    readonly property bool compact: height < 500
+    readonly property bool compact: height < 520
     function captureCard() {
         for (let i = 0; i < sourceCards.count; ++i) {
             const slot = sourceCards.itemAt(i)
@@ -26,14 +30,17 @@ VPage {
         }
         return null
     }
-    // The old startup intro aimed at a wordmark here; nicx has no intro, the item stays
-    // so Main.qml's reference resolves.
+    // The startup splash (NicxIntro.qml) flies its mark into this item; while it plays
+    // the item is hidden so the two never show at once.
     property bool introHold: false
-    readonly property Item wordmarkItem: wordmark
-    Item { id: wordmark; width: 0; height: 0 }
+    readonly property Item wordmarkItem: heroMark
 
-    readonly property real columnWidth: Math.min(820, root.width - 48)
+    readonly property real columnWidth: Math.min(860, root.width - 48)
     readonly property var last: veyra.lastSource
+    // 早上好 / 下午好 / 晚上好 by the clock when the page is built or entered.
+    property int hour: new Date().getHours()
+    Connections { target: root; function onEnter() { root.hour = new Date().getHours() } }
+    readonly property string greeting: hour < 5 ? qsTr("晚上好") : hour < 12 ? qsTr("早上好") : hour < 18 ? qsTr("下午好") : qsTr("晚上好")
 
     Flickable {
         id: homeScroll
@@ -55,30 +62,67 @@ VPage {
         id: homeContent
         parent: homeScroll.contentItem
         x: Math.round((homeScroll.width - width) / 2)
-        y: root.compact ? 16 : 56
+        y: root.compact ? 18 : 52
         width: root.columnWidth
-        spacing: root.compact ? 20 : 36
+        spacing: root.compact ? 20 : 32
 
-        // Title and one line under it.
-        ColumnLayout {
+        // Greeting, title and one line under it.
+        RowLayout {
             id: hello
             Layout.fillWidth: true
-            spacing: 6
-            Text {
-                text: qsTr("开始采集")
-                color: Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.fsH1
-                font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
-                font.letterSpacing: -0.6
+            spacing: 16
+            Image {
+                id: heroMark
+                visible: !root.compact
+                opacity: root.introHold ? 0 : 1
+                Layout.alignment: Qt.AlignVCenter
+                source: Theme.logoImage
+                Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                sourceSize.width: 112; sourceSize.height: 112
+                smooth: true
+                mipmap: true
+                // A slow float while the page is idle on screen; still under reduced motion
+                // and while a source is open (the window then redraws only for real changes).
+                property real bob: 0
+                transform: Translate { y: heroMark.bob }
+                SequentialAnimation on bob {
+                    running: root.current && !Theme.reduced && !veyra.hasSource && heroMark.visible && root.Window.active
+                    loops: Animation.Infinite
+                    onRunningChanged: if (!running) heroMark.bob = 0
+                    NumberAnimation { to: -4; duration: 2200; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0; duration: 2200; easing.type: Easing.InOutSine }
+                }
             }
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: qsTr("继续上次，或选择其他来源。")
-                color: Theme.t2
-                font.family: Theme.fontUi
-                font.pixelSize: 14
-                wrapMode: Text.Wrap
+                spacing: 4
+                Text {
+                    Layout.fillWidth: true
+                    text: root.greeting
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsBody
+                    font.weight: Font.Medium
+                    font.letterSpacing: 0.2
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("开始采集")
+                    color: Theme.t1
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: root.compact ? 24 : 34
+                    font.weight: Font.Bold
+                    font.letterSpacing: -0.8
+                    elide: Text.ElideRight
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("继续上次，或选择其他来源。")
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: 14
+                    wrapMode: Text.Wrap
+                }
             }
         }
 
@@ -86,7 +130,7 @@ VPage {
         // session when there is one, else opens the capture settings.
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
             Repeater {
                 id: sourceCards
                 model: [
@@ -129,36 +173,74 @@ VPage {
                         }
                     }
                     readonly property bool resumable: root.last.kind === modelData.act
+                    readonly property bool lit: cardHover.hovered
                     VRise { page: root; target: slot; d: 1 + slot.index }
+
+                    // The gradient edge, lit under the pointer (a 1px ring behind the card).
+                    Rectangle {
+                        anchors.fill: srcCard
+                        anchors.margins: -1
+                        radius: srcCard.radius + 1
+                        opacity: slot.lit ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.d(260) } }
+                        color: Qt.rgba(1, 1, 1, 0.22)
+                        transform: Translate { y: srcCard.lift }
+                    }
                     Rectangle {
                         id: srcCard
                         readonly property var modelData: slot.modelData
                         width: slot.width
-                        height: root.compact ? 64 : 84
-                        radius: Theme.rCard
-                        color: cardHover.hovered ? Theme.card2 : Theme.card
+                        height: root.compact ? 68 : 96
+                        radius: Theme.rCard + 2
+                        color: slot.lit ? Theme.card2 : Theme.card
                         border.width: 1
-                        border.color: cardHover.hovered ? Theme.stroke2 : Theme.stroke
-                        Behavior on color { ColorAnimation { duration: Theme.d(120) } }
+                        border.color: slot.lit ? "transparent" : Theme.stroke
+                        Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                        property real lift: slot.lit ? -Theme.liftHover : 0
+                        Behavior on lift { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.springSoft } }
+                        transform: Translate { y: srcCard.lift }
+                        scale: cardTap.pressed ? 0.99 : 1
+                        Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
                         HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: slot.open() }
+                        TapHandler { id: cardTap; onTapped: slot.open() }
+                        // Lit top edge.
+                        Rectangle {
+                            anchors.left: parent.left; anchors.right: parent.right
+                            anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+                            anchors.top: parent.top; anchors.topMargin: 1
+                            height: 1
+                            color: Theme.sheen
+                        }
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: root.compact ? 12 : 20
-                            anchors.rightMargin: root.compact ? 12 : 20
-                            spacing: 16
+                            anchors.leftMargin: root.compact ? 14 : 22
+                            anchors.rightMargin: root.compact ? 14 : 22
+                            spacing: 18
+                            // The source's icon on the accent gradient; it tips toward the
+                            // pointer when the card is hovered.
                             Rectangle {
-                                implicitWidth: 44; implicitHeight: 44
-                                radius: 10
-                                color: Theme.card2
+                                implicitWidth: root.compact ? 40 : 52; implicitHeight: implicitWidth
+                                radius: root.compact ? 11 : 15
+                                color: Theme.card3
                                 border.width: 1
                                 border.color: Theme.stroke2
-                                VIcon { anchors.centerIn: parent; name: slot.modelData.glyph; size: 20; color: Theme.t1 }
+                                rotation: slot.lit ? -6 : 0
+                                scale: slot.lit ? 1.06 : 1
+                                Behavior on rotation { NumberAnimation { duration: Theme.d(600); easing.bezierCurve: Theme.spring } }
+                                Behavior on scale { NumberAnimation { duration: Theme.d(600); easing.bezierCurve: Theme.spring } }
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.right: parent.right
+                                    anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+                                    anchors.top: parent.top; anchors.topMargin: 1
+                                    height: 1
+                                    color: Theme.sheen
+                                }
+                                VIcon { anchors.centerIn: parent; name: slot.modelData.glyph; size: root.compact ? 18 : 22; color: Theme.t1; strokeWidth: 1.9 }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                spacing: 3
+                                spacing: 4
                                 Text {
                                     id: sourceTitle
                                     Layout.fillWidth: true
@@ -166,17 +248,26 @@ VPage {
                                     text: slot.modelData.title
                                     color: Theme.t1
                                     font.family: Theme.fontUi
-                                    font.pixelSize: 15
+                                    font.pixelSize: 16
                                     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                                 }
-                                Text {
-                                    id: sourceSubtitle
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    text: slot.subtitle()
-                                    color: Theme.t2
-                                    font.family: Theme.fontUi
-                                    font.pixelSize: Theme.fsBody
+                                    spacing: 7
+                                    VDot {
+                                        visible: slot.modelData.act === "capture" && veyra.hasCaptureSession
+                                        Layout.alignment: Qt.AlignVCenter
+                                        off: !veyra.running
+                                    }
+                                    Text {
+                                        id: sourceSubtitle
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: slot.subtitle()
+                                        color: Theme.t2
+                                        font.family: Theme.fontUi
+                                        font.pixelSize: Theme.fsBody
+                                    }
                                 }
                             }
                             VTag {
@@ -186,13 +277,14 @@ VPage {
                             }
                             VButton {
                                 objectName: "home-format-" + slot.modelData.act
-                                visible: slot.modelData.act === "capture"
+                                visible: slot.modelData.act === "capture" && !root.compact
                                 text: qsTr("格式…")
                                 onClicked: veyra.openCaptureDialog()
                             }
                             VButton {
                                 objectName: "home-start-" + slot.modelData.act
                                 text: qsTr("开始")
+                                iconName: "play"
                                 primary: true
                                 onClicked: slot.resumable ? veyra.resumeLastSource() : slot.open()
                             }
@@ -204,8 +296,9 @@ VPage {
             }
         }
 
-        // Quiet shortcuts: where the files go, and the guide.
+        // Shortcut tiles: where the files go, and the guide.
         ColumnLayout {
+            id: quickBlock
             Layout.fillWidth: true
             spacing: 12
             VEyebrow { text: qsTr("快捷入口") }
@@ -217,50 +310,92 @@ VPage {
                 rowSpacing: 12
                 Repeater {
                     model: [
-                        { glyph: "film", title: qsTr("录像"), sub: qsTr("录制和即时回放的文件"), act: "recordings" },
-                        { glyph: "camera", title: qsTr("截图", "folder"), sub: qsTr("浏览保存的截图"), act: "screenshots" },
-                        { glyph: "info", title: qsTr("采集指南"), sub: qsTr("格式与补帧建议"), act: "guide" }
+                        { glyph: "film", title: qsTr("录像"), sub: qsTr("录制和即时回放的文件"), act: "recordings", tint: "#E4E4E7", soft: "#14FFFFFF", softHover: "#24FFFFFF", edge: "#3AFFFFFF" },
+                        { glyph: "camera", title: qsTr("截图", "folder"), sub: qsTr("浏览保存的截图"), act: "screenshots", tint: "#E4E4E7", soft: "#14FFFFFF", softHover: "#24FFFFFF", edge: "#3AFFFFFF" },
+                        { glyph: "info", title: qsTr("采集指南"), sub: qsTr("格式与补帧建议"), act: "guide", tint: "#E4E4E7", soft: "#14FFFFFF", softHover: "#24FFFFFF", edge: "#3AFFFFFF" }
                     ]
-                    delegate: Rectangle {
-                        id: quick
+                    delegate: Item {
+                        id: quickSlot
                         required property var modelData
+                        required property int index
                         Layout.fillWidth: true
-                        implicitHeight: 88
-                        radius: Theme.rCard
-                        color: quickHover.hovered ? Theme.card : "#0F0F11"
-                        border.width: 1
-                        border.color: Theme.stroke
-                        Behavior on color { ColorAnimation { duration: Theme.d(120) } }
-                        ColumnLayout {
+                        implicitHeight: 104
+                        VRise { page: root; target: quickSlot; d: 2 + sourceCards.count + quickSlot.index }
+                        Rectangle {
+                            id: quick
                             anchors.fill: parent
-                            anchors.margins: 16
-                            spacing: 0
-                            VIcon { name: quick.modelData.glyph; size: 18; color: Theme.t2 }
-                            Item { Layout.fillHeight: true }
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: quick.modelData.title
-                                color: Theme.t1
-                                font.family: Theme.fontUi
-                                font.pixelSize: 14
-                                font.weight: Font.Medium
+                            radius: Theme.rCard
+                            color: quickHover.hovered ? Theme.card2 : Theme.card
+                            border.width: 1
+                            border.color: quickHover.hovered ? quickSlot.modelData.edge : Theme.stroke
+                            Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.d(200) } }
+                            property real lift: quickHover.hovered ? -Theme.liftHover - 1 : 0
+                            Behavior on lift { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.springSoft } }
+                            transform: Translate { y: quick.lift }
+                            scale: quickTap.pressed ? 0.98 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
+                            Rectangle {
+                                anchors.left: parent.left; anchors.right: parent.right
+                                anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+                                anchors.top: parent.top; anchors.topMargin: 1
+                                height: 1
+                                color: Theme.sheen
                             }
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: quick.modelData.sub
-                                color: Theme.t3
-                                font.family: Theme.fontUi
-                                font.pixelSize: Theme.fsSmall
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                spacing: 0
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Rectangle {
+                                        implicitWidth: 34; implicitHeight: 34
+                                        radius: 10
+                                        color: quickHover.hovered ? quickSlot.modelData.softHover : quickSlot.modelData.soft
+                                        Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                                        VIcon { anchors.centerIn: parent; name: quickSlot.modelData.glyph; size: 17; color: quickSlot.modelData.tint }
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    // The arrow slides in from the left on hover.
+                                    VIcon {
+                                        id: tileArrow
+                                        name: "arrow"
+                                        size: 15
+                                        color: Theme.t2
+                                        opacity: quickHover.hovered ? 1 : 0
+                                        property real dx: quickHover.hovered ? 0 : -8
+                                        transform: Translate { x: tileArrow.dx }
+                                        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+                                        Behavior on dx { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } }
+                                    }
+                                }
+                                Item { Layout.fillHeight: true }
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: quickSlot.modelData.title
+                                    color: Theme.t1
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: quickSlot.modelData.sub
+                                    color: Theme.t3
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: Theme.fsSmall
+                                }
                             }
-                        }
-                        HoverHandler { id: quickHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler {
-                            onTapped: {
-                                if (quick.modelData.act === "recordings") root.requestLibrary("clips")
-                                else if (quick.modelData.act === "screenshots") root.requestLibrary("shots")
-                                else root.requestGuide()
+                            HoverHandler { id: quickHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler {
+                                id: quickTap
+                                onTapped: {
+                                    if (quickSlot.modelData.act === "recordings") root.requestLibrary("clips")
+                                    else if (quickSlot.modelData.act === "screenshots") root.requestLibrary("shots")
+                                    else root.requestGuide()
+                                }
                             }
                         }
                     }
@@ -309,14 +444,15 @@ VPage {
                     Layout.fillWidth: true
                     implicitHeight: 40
                     color: rowHover.hovered && modelData.exists ? Theme.card : "transparent"
-                    radius: 6
+                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
+                    radius: 8
                     opacity: modelData.exists ? 1 : 0.45
                     Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.stroke }
                     Text {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideMiddle
                         text: recentRow.modelData.label
@@ -338,7 +474,7 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.leftMargin: Math.max(24, Math.round((root.width - root.columnWidth) / 2))
         anchors.bottomMargin: 20
-        spacing: 8
+        spacing: 10
         Repeater {
             model: [
                 { key: veyra.shortcuts.map || "", label: qsTr("GTA 6 地图") },
@@ -349,22 +485,23 @@ VPage {
             delegate: Row {
                 required property var modelData
                 required property int index
-                spacing: 8
-                Text {
-                    visible: index > 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "·"
-                    color: Theme.stroke2
-                    font.pixelSize: Theme.fsSmall
-                }
+                spacing: 7
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: keyText.implicitWidth + 12
-                    height: 20
-                    radius: 4
-                    color: "transparent"
+                    width: keyText.implicitWidth + 14
+                    height: 22
+                    radius: 6
+                    color: Theme.card2
                     border.width: 1
                     border.color: Theme.stroke2
+                    // The key cap's bottom edge.
+                    Rectangle {
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 3; anchors.rightMargin: 3
+                        height: 1
+                        color: Qt.rgba(0, 0, 0, 0.5)
+                    }
                     Text {
                         id: keyText
                         anchors.centerIn: parent
@@ -380,6 +517,7 @@ VPage {
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
+                    rightPadding: 6
                 }
             }
         }
@@ -421,6 +559,7 @@ VPage {
     }
 
     VRise { target: hello; d: 0 }
+    VRise { target: keysRow; d: 6 }
 
     VConfirm {
         id: clearRecentConfirm

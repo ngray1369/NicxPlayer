@@ -13,12 +13,14 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "NicxPlayer"
+   VALUE "CompanyName", "NicxPlayer"
+   VALUE "FileDescription", "@VEYRA_RESOURCE_DESCRIPTION@"
    VALUE "FileVersion", "@VEYRA_DISPLAY_VERSION@"
+   VALUE "InternalName", "@VEYRA_RESOURCE_INTERNAL_NAME@"
    VALUE "ProductName", "NicxPlayer"
    VALUE "ProductVersion", "@VEYRA_DISPLAY_VERSION@"
    VALUE "OriginalFilename", "@VEYRA_RESOURCE_FILENAME@"
-   VALUE "LegalCopyright", "nicx, based on Veyra (Veyra contributors). GPL-3.0."
+   VALUE "LegalCopyright", "NicxPlayer. GPL-3.0; includes modified Veyra code (Veyra contributors)."
   END
  END
  BLOCK "VarFileInfo"

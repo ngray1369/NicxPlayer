@@ -17,7 +17,8 @@ Rectangle {
     implicitWidth: 150
     implicitHeight: compactLabel ? 30 : Math.max(30, valueLabel.implicitHeight + 8)
     radius: Theme.rCtl
-    color: hover.hovered ? Theme.card2 : Theme.card
+    color: hover.hovered ? Theme.card3 : Theme.card2
+    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
     border.width: 1
     border.color: Theme.stroke2
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

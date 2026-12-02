@@ -70,12 +70,13 @@ if errorlevel 1 ( echo [nicx] CONFIGURE FAILED - see out\nicx-build.log & echo N
 
 :build
 echo [nicx] Building in %BUILD% (first build takes a while) ...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Continue'; & '%CMAKE%' --build '%BUILD%' --parallel 8 --target veyra_qml_ui veyra_hardware_profile_tests veyra_trophy_logic_tests 2>&1 | Tee-Object -FilePath '%LOG%' -Append; exit $LASTEXITCODE"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Continue'; & '%CMAKE%' --build '%BUILD%' --parallel 8 --target veyra_qml_ui veyra_hardware_profile_tests veyra_trophy_logic_tests veyra_discord_ipc_tests 2>&1 | Tee-Object -FilePath '%LOG%' -Append; exit $LASTEXITCODE"
 if errorlevel 1 ( echo [nicx] BUILD FAILED - see out\nicx-build.log & echo NICX_RESULT=build-failed>>"%LOG%" & goto :fail )
 
 echo [nicx] Running unit tests ...
 "%BUILD%\veyra_hardware_profile_tests.exe" >>"%LOG%" 2>&1 || ( echo [nicx] hardware profile tests FAILED & echo NICX_RESULT=tests-failed>>"%LOG%" & goto :fail )
 "%BUILD%\veyra_trophy_logic_tests.exe" >>"%LOG%" 2>&1 || ( echo [nicx] trophy logic tests FAILED & echo NICX_RESULT=tests-failed>>"%LOG%" & goto :fail )
+"%BUILD%\veyra_discord_ipc_tests.exe" >>"%LOG%" 2>&1 || ( echo [nicx] Discord tests FAILED & echo NICX_RESULT=tests-failed>>"%LOG%" & goto :fail )
 echo [nicx] Tests passed.
 
 echo [nicx] Starting NicxPlayer ...

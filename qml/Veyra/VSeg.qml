@@ -37,31 +37,37 @@ Rectangle {
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
         height: 24
-        radius: 6
+        radius: Theme.rCtl - 3
         color: Theme.card3
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.07)
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         Behavior on width { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         // box-shadow 0 1px 0 rgba(255,255,255,.06) inset: the lit top edge.
         Rectangle {
+            visible: !Theme.light
             anchors.left: parent.left; anchors.right: parent.right
             anchors.leftMargin: 4; anchors.rightMargin: 4
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.06)
+            color: Qt.rgba(1, 1, 1, 0.10)
         }
     }
 
-    // box-shadow 0 4px 10px rgba(0,0,0,.35): card3 alone is the same grey as the seg
-    // background, so the shadow is what makes the indicator visible (G1.5).
-    MultiEffect {
-        source: indicator
+    // Skip MultiEffect in software UI mode; use a crisp subtle border instead.
+    Loader {
+        active: !(typeof vySoftwareUi !== "undefined" && vySoftwareUi)
         anchors.fill: indicator
-        visible: indicator.visible
-        shadowEnabled: true
-        shadowColor: Qt.rgba(0, 0, 0, 0.35)
-        shadowVerticalOffset: 4
-        shadowHorizontalOffset: 0
-        blurMax: 16
-        shadowBlur: 0.625
+        sourceComponent: MultiEffect {
+            source: indicator
+            anchors.fill: parent
+            visible: indicator.visible
+            shadowEnabled: true
+            shadowColor: Qt.rgba(0, 0, 0, 0.35)
+            shadowVerticalOffset: 4
+            shadowHorizontalOffset: 0
+            blurMax: 16
+            shadowBlur: 0.625
+        }
     }
 
     RowLayout {

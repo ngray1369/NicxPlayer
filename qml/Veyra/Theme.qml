@@ -1,7 +1,8 @@
-// Design tokens for the nicx interface (minimal dark, 2026-12-01; mockup at
-// claude.ai/artifact/64ehfPw69Jev5qQkAykkSX). Every colour, radius and type size
-// lives here so components never spell their own. Before the rebrand this file
-// held the Veyra prototype's classic and dusk palettes (see git history).
+// Design tokens for the NicxPlayer interface ("Aurora", 2026-12-02): a cool ink
+// ground lit by slow violet / cyan glows (VBackdrop), a violet -> cyan accent
+// gradient, larger radii and spring motion. Every colour, radius and type size lives
+// here so components never spell their own. The 2026-12-01 minimal palette and the
+// older classic / dusk palettes are in git history.
 pragma Singleton
 import QtQuick
 
@@ -23,14 +24,20 @@ QtObject {
     readonly property bool featureSponsor: false        // sponsor / donation panel
     readonly property bool featureStartupMusic: false
 
-    // --- palette: nicx minimal dark (2026-12-01) --------------------------
-    // One flat near-black ground, one accent, no gradients, glow or backdrop art.
+    // --- palette: NicxPlayer Aurora (2026-12-02) ----------------------------
     // paletteName / accentName / backdropLevel stay assignable (Main.qml binds the
-    // saved preferences to them) but no longer change the look.
-    property string paletteName: "nicx"
+    // saved preferences to them) but there is one look.
+    property string paletteName: "aurora"
     readonly property bool dusk: false
+    // Veyra 2.2.3 added light / classic palettes; NicxPlayer has one black look, so
+    // these stay fixed (code merged from 2.2.3 reads them).
+    readonly property bool light: false
+    readonly property bool classic: true
+    readonly property bool dark: true
 
     // --- surfaces ---------------------------------------------------------
+    // The black theme (user's choice, 2026-12-02): the 2026-12-01 near-black neutrals.
+    // Cards are opaque so text contrast does not depend on the optional glows.
     readonly property color card: "#121214"
     readonly property color card2: "#18181B"
     readonly property color card3: "#232327"
@@ -42,10 +49,30 @@ QtObject {
     readonly property color bgMid: "#0A0A0B"
     readonly property color bgInner: "#0A0A0B"
     readonly property color videoBlack: "#000000"
+    // The lit top edge cards and controls carry (a 1px inner highlight).
+    readonly property color sheen: Qt.rgba(1, 1, 1, 0.05)
     // Dark neutrals some components spell out (the cinema pill, the node canvas).
     function shade(r, g, b, a) {
         return Qt.rgba(r / 255, g / 255, b / 255, a === undefined ? 1 : a)
     }
+    // White overlay at alpha a (Veyra 2.2.3's ink tint; white on the black theme).
+    function tint(a) { return Qt.rgba(1, 1, 1, a) }
+
+    // --- top dock & floating playback bar (Veyra 2.2.3 tokens, black values) ---
+    readonly property color dockBg: shade(0, 0, 0)
+    readonly property color dockBorder: Qt.rgba(1, 1, 1, 0.1)
+    readonly property color dockInd: shade(38, 38, 45)
+    readonly property color dockHover: shade(26, 26, 31)
+    readonly property color dockFg: "#FFFFFF"
+    // Borders pre-blended against barBg: a low-alpha border over the transparent
+    // window draws a dark halo (2.2.3 note).
+    readonly property color barBg: Qt.rgba(0.071, 0.071, 0.078, 0.94)
+    readonly property color barBorder: Qt.rgba(0.20, 0.20, 0.22, 0.94)
+    readonly property color barPlayBg: "#FFFFFF"
+    readonly property color barPlayFg: "#0A0A0B"
+    readonly property color seekFill: "#FFFFFF"
+    readonly property color seekThumb: "#FFFFFF"
+    readonly property color seekThumbBorder: "transparent"
 
     // --- text -------------------------------------------------------------
     readonly property color t1: "#F4F4F5"
@@ -53,39 +80,51 @@ QtObject {
     readonly property color t3: "#8A8A93"
 
     // --- accent and state -------------------------------------------------
-    property string accentName: "blue"
-    readonly property bool accentWhite: false
-    readonly property color accent: "#5B8CFF"
+    // Monochrome accent (user, 2026-12-02: no blue / violet): on, selected and focus
+    // states are white on the black ground; primary buttons are white with black ink.
+    property string accentName: "white"
+    readonly property bool accentWhite: true
+    readonly property color accent: "#F4F4F5"
     readonly property color accentInk: "#0A0A0B"
-    readonly property color accentSoft: Qt.rgba(0.357, 0.549, 1, 0.14)
-    readonly property color accentGlow: "transparent"
-    // Primary buttons are white on black; the accent marks on / selected / focus.
+    readonly property color accentSoft: Qt.rgba(1, 1, 1, 0.10)
+    readonly property color accentGlow: Qt.rgba(1, 1, 1, 0.16)
     readonly property color primaryFill: "#F4F4F5"
     readonly property color primaryHover: "#FFFFFF"
     readonly property color primaryInk: "#0A0A0B"
     readonly property bool accentGradient: false
-    readonly property color accentFrom: accent
-    readonly property color accentTo: accent
-    readonly property color accentFar: accent
+    readonly property color accentFrom: "#F4F4F5"
+    readonly property color accentTo: "#A1A1AA"
+    readonly property color accentFar: "#71717A"
     property int backdropLevel: 0
     readonly property string backdropImage: ""
-    // The nicx mark: a light rounded square with a lowercase n (make-nicx-brand.py).
+    // The nicx mark: a light rounded square with a lowercase n (make-nicx-brand.py);
+    // brought back by the user's request on 2026-12-02 over the play-glyph mark.
     readonly property string logoImage: "nicx-mark.png"
-    readonly property string brandName: "nicx"
+    readonly property string brandName: "NicxPlayer"
     readonly property color ok: "#34D399"
-    readonly property color okGlow: Qt.rgba(0.204, 0.827, 0.6, 0.14)
-    readonly property color warn: "#F5A524"
-    readonly property color warnGlow: Qt.rgba(0.961, 0.647, 0.141, 0.14)
-    readonly property color err: "#FF4D4D"
-    readonly property color errGlow: Qt.rgba(1, 0.302, 0.302, 0.14)
+    readonly property color okGlow: Qt.rgba(0.204, 0.827, 0.6, 0.16)
+    readonly property color warn: "#FBBF24"
+    readonly property color warnGlow: Qt.rgba(0.984, 0.749, 0.141, 0.16)
+    readonly property color err: "#FB5C6E"
+    readonly property color errGlow: Qt.rgba(0.984, 0.361, 0.431, 0.16)
     readonly property color exp: "#A1A1AA"
     readonly property color expSoft: Qt.rgba(1, 1, 1, 0.06)
 
+    // --- controller button colours (Veyra 2.2.3 controller mapping pages) -----
+    readonly property color padCross: "#6F9BE8"
+    readonly property color padCircle: "#E86A6F"
+    readonly property color padTriangle: "#4CC6A0"
+    readonly property color padSquare: "#D58BD1"
+    readonly property color padA: "#5CBF6A"
+    readonly property color padB: "#E35B50"
+    readonly property color padX: "#4C8DE6"
+    readonly property color padY: "#E9C341"
+
     // --- geometry ---------------------------------------------------------
     // The video surface is never rounded: rounding crops the picture.
-    readonly property int rWindow: 8
-    readonly property int rCard: 12
-    readonly property int rCtl: 8
+    readonly property int rWindow: 10
+    readonly property int rCard: 14
+    readonly property int rCtl: 9
 
     // --- motion (--spring / --spring-soft / --out) ------------------------
     // easing.bezierCurve takes whole cubic segments, six numbers each
@@ -110,6 +149,9 @@ QtObject {
     readonly property int durFast: 150
     readonly property int durNormal: 240
     readonly property int durSlow: 450
+    // Hover lift for cards and tiles (px) and the press squash for controls.
+    readonly property real liftHover: 2
+    readonly property real pressScale: 0.96
     function linearEasing(stops) {
         var out = []
         for (var i = 1; i < stops.length; ++i) {
@@ -151,12 +193,15 @@ QtObject {
     readonly property var axesDemiBold: ({ "wght": 600 })
     readonly property var axesMedium: ({ "wght": 500 })
     readonly property string fontMono: "Cascadia Mono"
+    // Headlines: Windows 11's display cut of Segoe UI; Windows 10 falls back to the
+    // regular UI face. CJK languages keep their own UI fonts.
+    readonly property string fontDisplay: fontUi === "Segoe UI" ? "Segoe UI Variable Display" : fontUi
     readonly property real fsEyebrow: 11
     readonly property real fsSmall: 12
     readonly property real fsBody: 13
     readonly property real fsH3: 15
     readonly property real fsH2: 18
-    readonly property real fsH1: 28
+    readonly property real fsH1: 30
 
     // --- component metrics from the CSS -----------------------------------
     readonly property int ctlHeight: 34      // buttons and pills

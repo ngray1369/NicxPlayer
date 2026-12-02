@@ -8,7 +8,7 @@ Rectangle {
     property bool elideText: false
     implicitWidth: tagText.implicitWidth + 14
     implicitHeight: Theme.tagHeight
-    radius: 6
+    radius: height / 2
     color: kind === "exp" ? Theme.expSoft
          : kind === "acc" ? Theme.accentSoft
          : kind === "warn" ? Qt.rgba(0.961, 0.784, 0.294, 0.13)

@@ -37,6 +37,14 @@ Rectangle {
     readonly property int topPad: edgeIsRow(false) ? 3 : 10
     readonly property int bottomPad: edgeIsRow(true) ? 3 : 10
     implicitHeight: inner2.height + topPad + bottomPad
+    // Lit top edge (Aurora).
+    Rectangle {
+        anchors.left: parent.left; anchors.right: parent.right
+        anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+        anchors.top: parent.top; anchors.topMargin: 1
+        height: 1
+        color: Theme.sheen
+    }
 
     ColumnLayout {
         id: inner2

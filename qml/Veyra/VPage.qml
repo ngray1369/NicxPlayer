@@ -45,6 +45,27 @@ Item {
         }
     }
     enabled: current
-    opacity: leaving ? 1 - shell.leaveT : 1
+    // NicxPlayer page entrance (2026-12-02): the page fades in as it arrives, and pages
+    // with no picture of their own also rise 14px. Pages that show the video do not
+    // move: the native video window cannot follow a transform, and the frame around
+    // it would slide away from the picture.
+    readonly property bool plainPage: pageId === "home" || pageId === "set" || pageId === "lib" || pageId === "trophy"
+    property real enterT: 1
+    // A Connections, not onEnter: pages declare their own onEnter handlers.
+    Connections {
+        target: page
+        function onEnter() {
+            if (Theme.reduced) { page.enterT = 1; return }
+            page.enterT = 0
+            enterAnim.restart()
+        }
+    }
+    NumberAnimation {
+        id: enterAnim
+        target: page; property: "enterT"; to: 1
+        duration: 420; easing.bezierCurve: Theme.easeOut
+    }
+    opacity: leaving ? 1 - shell.leaveT : enterT
     scale: leaving ? 1 - 0.015 * shell.leaveT : 1
+    transform: Translate { y: page.plainPage && !page.leaving ? (1 - page.enterT) * 14 : 0 }
 }

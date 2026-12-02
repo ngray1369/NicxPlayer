@@ -13,7 +13,8 @@ Rectangle {
     implicitWidth: pillRow.implicitWidth + 21
     implicitHeight: Theme.ctlHeight
     radius: Theme.rCtl
-    color: hover.hovered ? Theme.card3 : Theme.card
+    color: hover.hovered ? Theme.card3 : Theme.card2
+    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
     border.width: 1
     border.color: Theme.stroke2
     scale: tap.pressed ? 0.95 : 1.0

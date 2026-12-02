@@ -34,7 +34,27 @@ Rectangle {
     // scrim's .2s fade; closing runs the same back while the scrim fades out.
     property real motionS: 0.9
     property real motionDy: 14
+    // Each time the dialog is shown, including when its Loader creates it already shown.
+    // The 2.2.3 lazy dialogs are created by the open itself, so a dialogChanged /
+    // shownChanged handler never saw that open: device, host and window lists were not
+    // refreshed (stabilisation 2026-11-29). Open-time work hooks onOpened instead.
+    signal opened()
+    Component.onCompleted: {
+        if (shown) Qt.callLater(dlg.opened)
+        if (shown) {
+            if (instantTransition) {
+                motionS = 1
+                motionDy = 0
+                dialogHost.motionScale = 1
+            } else {
+                motionS = 0.9
+                motionDy = 14
+                enterAnim.restart()
+            }
+        }
+    }
     onShownChanged: {
+        if (shown) opened()
         if (instantTransition) {
             enterAnim.stop()
             exitAnim.stop()
@@ -100,6 +120,20 @@ Rectangle {
     color: Theme.dialog
     border.width: 1
     border.color: Theme.stroke2
+    // Aurora: a gradient hairline along the top edge.
+    Rectangle {
+        anchors.left: parent.left; anchors.right: parent.right
+        anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+        anchors.top: parent.top; anchors.topMargin: 1
+        height: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.3; color: Qt.rgba(1, 1, 1, 0.10) }
+            GradientStop { position: 0.7; color: Qt.rgba(1, 1, 1, 0.10) }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -111,9 +145,11 @@ Rectangle {
             Layout.margins: 16
             spacing: 12
             Rectangle {
-                implicitWidth: 34; implicitHeight: 34; radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                VIcon { anchors.centerIn: parent; name: dlg.glyph }
+                implicitWidth: 36; implicitHeight: 36; radius: 11
+                color: Theme.card3
+                border.width: 1
+                border.color: Theme.stroke2
+                VIcon { anchors.centerIn: parent; name: dlg.glyph; color: Theme.t1 }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -193,6 +229,7 @@ Rectangle {
                     text: modelData.label
                     iconName: modelData.icon || ""
                     primary: modelData.primary === true
+                    enabled: modelData.enabled !== false
                     onClicked: dlg.actionTriggered(modelData.label)
                 }
             }

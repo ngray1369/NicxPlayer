@@ -30,6 +30,9 @@ Item {
     property bool pillToggleVisible: false
     property bool pillHidden: false
     signal requestTogglePill()
+    property bool controllerPanelAvailable: false
+    property bool controllerPanelOpen: false
+    signal requestControllerPanel()
 
     property bool opened: false
     // Mirrors st.dockPinned in the design: pinned stays open regardless of hover.
@@ -41,12 +44,12 @@ Item {
 
     // --- page definitions (order and tooltips from core.js) ---------------
     readonly property var items: [
-        { id: "home", label: qsTr("首页") },
-        { id: "min", label: qsTr("直播") },
-        { id: "pro", label: qsTr("增强", "page") },
-        { id: "lib", label: qsTr("媒体库") },
-        { id: "trophy", label: qsTr("奖杯") },
-        { id: "set", label: qsTr("设置") }
+        { id: "home", label: qsTr("首页"), icon: "home" },
+        { id: "min", label: qsTr("直播"), icon: "tv" },
+        { id: "pro", label: qsTr("增强", "page"), icon: "sparkles" },
+        { id: "lib", label: qsTr("媒体库"), icon: "film" },
+        { id: "trophy", label: qsTr("奖杯"), icon: "trophy" },
+        { id: "set", label: qsTr("设置"), icon: "settings" }
     ].filter(item => item.id !== "exp" || Theme.featureExport)
 
     // .dock-zone { height:12px } and .dock-handle { 44x4, top:5 }
@@ -70,7 +73,7 @@ Item {
         width: dockRoot.opened ? 18 : 44
         height: 4
         radius: 4
-        color: Qt.rgba(1, 1, 1, 0.28)
+        color: Theme.tint(0.28)
         opacity: dockRoot.opened ? 0 : 1
         Behavior on width { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
         Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
@@ -94,19 +97,30 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: dockRoot.opened ? 8 : -56
         implicitWidth: content.implicitWidth + 20
-        height: 40
-        radius: 12
-        color: Qt.rgba(0.039, 0.039, 0.043, 0.92)
+        height: 42
+        radius: 21
+        color: Qt.rgba(0.051, 0.051, 0.078, 0.94)
         border.width: 1
         border.color: Theme.stroke2
         // Over the picture on the cinema page: cut out of the video window.
         objectName: "videoCover"
-        property real coverRadius: 12
+        property real coverRadius: 21
         // .dock { transform: translate(-50%,-120%); transition: transform .55s spring }
         Behavior on anchors.topMargin {
             NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring }
         }
 
+        // Shield underlying controls (e.g. ProPage list/node toggle when the window
+        // is narrow) from receiving clicks or wheel events that hit the dock capsule.
+        MouseArea {
+            id: barBlocker
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            onPressed: mouse => mouse.accepted = true
+            onWheel: wheel => wheel.accepted = true
+            onDoubleClicked: dockRoot.requestMaximize()
+        }
         HoverHandler {
             id: barHover
             onHoveredChanged: if (hovered) dockRoot.open(); else retract.restart()
@@ -115,6 +129,7 @@ Item {
         DragHandler {
             objectName: "dock-move"
             target: null
+            grabPermissions: PointerHandler.CanTakeOverFromAnything
             onActiveChanged: if (active) dockRoot.requestMove()
         }
 
@@ -133,28 +148,29 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: logoHover.hovered ? Theme.shade(26, 26, 31) : Theme.shade(26, 26, 31, 0)
+                    color: logoHover.hovered ? Theme.dockHover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                 }
-                Text {
+                Image {
                     anchors.centerIn: parent
-                    textFormat: Text.StyledText
-                    text: "nic<font color='" + Theme.accent + "'>x</font>"
-                    color: Theme.t1
-                    font.family: "Segoe UI"
-                    font.pixelSize: 15
-                    font.weight: Font.Bold
-                    font.letterSpacing: -0.5
+                    source: Theme.logoImage
+                    width: 22; height: 22
+                    sourceSize.width: 44; sourceSize.height: 44
+                    smooth: true
+                    mipmap: true
+                    rotation: logoHover.hovered ? -8 : 0
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
                 }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler {
                     id: logoTap
+                    gesturePolicy: TapHandler.WithinBounds
                     onTapped: dockRoot.requestPage("home")
                 }
             }
 
             // .dock-sep
-            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Qt.rgba(1, 1, 1, 0.14) }
+            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
 
             // Page buttons as text labels (nicx); the current page is filled.
             Row {
@@ -166,20 +182,34 @@ Item {
                         id: btn
                         required property var modelData
                         readonly property bool current: dockRoot.currentPage === modelData.id
-                        width: btnText.implicitWidth + 24
+                        width: btnRow.implicitWidth + 24
                         height: 30
-                        radius: 8
-                        color: current ? Theme.card3 : (btnHover.hovered ? Theme.card2 : "transparent")
-                        scale: btnTap.pressed ? 0.96 : 1
-                        Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
-                        Text {
-                            id: btnText
+                        radius: height / 2
+                        color: current ? Theme.card3 : (btnHover.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+                        border.width: current ? 1 : 0
+                        border.color: Qt.rgba(1, 1, 1, 0.09)
+                        Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                        scale: btnTap.pressed ? 0.94 : 1
+                        Behavior on scale { NumberAnimation { duration: Theme.d(380); easing.bezierCurve: Theme.spring } }
+                        Row {
+                            id: btnRow
                             anchors.centerIn: parent
-                            text: btn.modelData.label
-                            color: btn.current || btnHover.hovered ? Theme.t1 : Theme.t2
-                            font.family: Theme.fontUi
-                            font.pixelSize: Theme.fsBody
-                            font.weight: Font.Medium
+                            spacing: 6
+                            VIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: btn.modelData.icon
+                                size: 14
+                                color: btn.current || btnHover.hovered ? Theme.t1 : Theme.t3
+                            }
+                            Text {
+                                id: btnText
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: btn.modelData.label
+                                color: btn.current || btnHover.hovered ? Theme.t1 : Theme.t2
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsBody
+                                font.weight: Font.Medium
+                            }
                         }
                         HoverHandler { id: btnHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { id: btnTap; onTapped: dockRoot.requestPage(btn.modelData.id) }
@@ -187,7 +217,7 @@ Item {
                 }
             }
 
-            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Qt.rgba(1, 1, 1, 0.14) }
+            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
 
             // Show / hide the cinema pill (field request 2026-10-01). Only where the pill lives.
             Item {
@@ -200,8 +230,8 @@ Item {
                 VIcon {
                     anchors.centerIn: parent
                     name: dockRoot.pillHidden ? "eye" : "eyeoff"
-                    color: "#FFFFFF"
-                    opacity: pillHover.hovered ? 1.0 : 0.45
+                    color: Theme.dockFg
+                    opacity: pillHover.hovered ? 1.0 : (Theme.light ? 0.72 : 0.45)
                 }
                 Rectangle {
                     objectName: "videoCover"
@@ -214,7 +244,7 @@ Item {
                     radius: 7
                     color: Theme.popover
                     border.width: 1
-                    border.color: Theme.stroke2
+                    border.color: Theme.light ? Theme.dockBorder : Theme.stroke2
                     opacity: on ? 1 : 0
                     visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
@@ -222,13 +252,23 @@ Item {
                         id: pillTipText
                         anchors.centerIn: parent
                         text: dockRoot.pillHidden ? qsTr("显示播放条") : qsTr("隐藏播放条")
-                        color: "#FFFFFF"
+                        color: Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: 11
                     }
                 }
                 HoverHandler { id: pillHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: pillTap; onTapped: dockRoot.requestTogglePill() }
+                TapHandler { id: pillTap; gesturePolicy: TapHandler.WithinBounds; onTapped: dockRoot.requestTogglePill() }
+            }
+
+            ControllerPanelButton {
+                objectName: "controller-panel-dock"
+                visible: dockRoot.controllerPanelAvailable
+                icon: true
+                iconName: "gamepad"
+                ghost: !dockRoot.controllerPanelOpen
+                tip: qsTr("手柄映射")
+                onClicked: dockRoot.requestControllerPanel()
             }
 
             // GTA 6 Leonida map on Map Genie (user request 2026-11-30): toggles the
@@ -292,7 +332,7 @@ Item {
                 VDot { anchors.centerIn: parent; off: !veyra.running; warn: veyra.captureRecovering }
             }
 
-            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Qt.rgba(1, 1, 1, 0.14) }
+            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
 
             // Window controls: minimize, maximize/restore, close.
             Repeater {
@@ -312,15 +352,16 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: whover.hovered ? (wbtn.modelData.id === "close" ? Qt.rgba(1, 0.365, 0.365, 0.22) : Theme.shade(26, 26, 31)) : "transparent"
+                        color: whover.hovered ? (wbtn.modelData.id === "close" ? Qt.rgba(0.92, 0.25, 0.25, Theme.light ? 0.16 : 0.22) : Theme.dockHover) : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                     }
                     VIcon {
                         anchors.centerIn: parent
                         name: wbtn.modelData.icon
                         size: 13
-                        color: whover.hovered && wbtn.modelData.id === "close" ? "#FF8A8A" : "#FFFFFF"
-                        opacity: whover.hovered ? 1.0 : 0.45
+                        strokeWidth: Theme.light ? 1.8 : 1.7
+                        color: whover.hovered && wbtn.modelData.id === "close" ? Theme.err : Theme.dockFg
+                        opacity: whover.hovered ? 1.0 : (Theme.light ? 0.72 : 0.45)
                         Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
                     }
                     Rectangle {
@@ -334,7 +375,7 @@ Item {
                         radius: 7
                         color: Theme.popover
                         border.width: 1
-                        border.color: Theme.stroke2
+                        border.color: Theme.light ? Theme.dockBorder : Theme.stroke2
                         opacity: on ? 1 : 0
                         visible: opacity > 0
                         scale: on ? 1 : 0.85
@@ -345,7 +386,7 @@ Item {
                             id: wtipText
                             anchors.centerIn: parent
                             text: wbtn.modelData.tip
-                            color: "#FFFFFF"
+                            color: Theme.t1
                             font.family: Theme.fontUi
                             font.pixelSize: 11
                         }
@@ -353,6 +394,7 @@ Item {
                     HoverHandler { id: whover; cursorShape: Qt.PointingHandCursor }
                     TapHandler {
                         id: wtap
+                        gesturePolicy: TapHandler.WithinBounds
                         onTapped: {
                             if (wbtn.modelData.id === "min") dockRoot.requestMinimize()
                             else if (wbtn.modelData.id === "max") dockRoot.requestMaximize()

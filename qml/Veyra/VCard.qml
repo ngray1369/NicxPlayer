@@ -14,6 +14,14 @@ Rectangle {
     border.width: 1
     border.color: Theme.stroke
     implicitHeight: inner.height + 28
+    // Lit top edge (Aurora).
+    Rectangle {
+        anchors.left: parent.left; anchors.right: parent.right
+        anchors.leftMargin: parent.radius; anchors.rightMargin: parent.radius
+        anchors.top: parent.top; anchors.topMargin: 1
+        height: 1
+        color: Theme.sheen
+    }
 
     ColumnLayout {
         id: inner

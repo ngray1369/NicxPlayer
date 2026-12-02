@@ -61,7 +61,7 @@ ColumnLayout {
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0.0; color: Theme.accentSoft }
-            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.03) }
+            GradientStop { position: 1.0; color: Theme.tint(0.03) }
         }
         RowLayout {
             id: heroRow
@@ -82,7 +82,7 @@ ColumnLayout {
                 spacing: 6
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Veyra 开源免费，也需要你的支持")
+                    text: qsTr("NicxPlayer 开源免费，也需要你的支持")
                     color: Theme.t1
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsH3
@@ -91,7 +91,7 @@ ColumnLayout {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("开发和测试设备的开销一直由作者自己承担。如果 Veyra 对你有帮助，欢迎请作者喝杯咖啡，你的支持就是持续更新的动力。")
+                    text: qsTr("开发和测试设备的开销一直由作者自己承担。如果 NicxPlayer 对你有帮助，欢迎请作者喝杯咖啡，你的支持就是持续更新的动力。")
                     color: Theme.t2
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsBody
@@ -159,7 +159,7 @@ ColumnLayout {
                             implicitWidth: goRow.implicitWidth + 20
                             implicitHeight: 26
                             radius: 8
-                            color: socialHover.hovered ? Theme.accent : Qt.rgba(1, 1, 1, 0.06)
+                            color: socialHover.hovered ? Theme.accent : Theme.tint(0.06)
                             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
                             Row {
                                 id: goRow

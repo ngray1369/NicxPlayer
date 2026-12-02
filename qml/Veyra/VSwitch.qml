@@ -25,7 +25,7 @@ Rectangle {
         width: tap.pressed ? 18 : Theme.switchKnob
         height: Theme.switchKnob
         radius: height / 2
-        color: sw.checked ? "#FFFFFF" : Theme.t2
+        color: sw.checked ? Theme.accentInk : Theme.t2
         anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? (parent.width - width - 2) : 2
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
