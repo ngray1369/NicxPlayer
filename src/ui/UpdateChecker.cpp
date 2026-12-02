@@ -27,6 +27,7 @@ UpdateChecker::UpdateChecker(QString currentVersion, QObject* parent, QUrl endpo
       portable_(currentVersion_) {
     connect(this, &UpdateChecker::releaseChanged, &portable_, [this] { portable_.selectRelease(latestVersion_); });
     connect(&portable_, &PortableUpdate::notice, this, &UpdateChecker::notice);
+    connect(&setup_, &SetupUpdate::notice, this, &UpdateChecker::notice);
     deadline_.setSingleShot(true);
     connect(&deadline_, &QTimer::timeout, this, [this] {
         if (reply_) { failure_ = QStringLiteral("timeout"); reply_->abort(); }
@@ -114,11 +115,15 @@ void UpdateChecker::finish() {
             failure_ = QStringLiteral("invalid-release");
         } else if (QVersionNumber::compare(remote, local) > 0) {
             latestVersion_ = remote.toString(); releaseUrl_ = url;
+            // nicx: the Setup to install in-app. Only from GitHub's own API, never a
+            // mirror, so the digest it lists can be trusted as much as the release.
+            setup_.setRelease(usingMirror_ ? std::nullopt
+                : pickSetupAsset(obj, latestVersion_, veyra::portable::updateRepository()));
             emit releaseChanged();
             emit updateAvailable(latestVersion_);
             result = QStringLiteral("available");
         } else {
-            latestVersion_.clear(); releaseUrl_.clear(); emit releaseChanged();
+            latestVersion_.clear(); releaseUrl_.clear(); setup_.setRelease(std::nullopt); emit releaseChanged();
             if (manual_) emit notice(tr("当前已是最新版本"), false);
             result = QStringLiteral("current");
         }

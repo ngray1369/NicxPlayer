@@ -1523,6 +1523,26 @@ VPage {
                             }
                         }
                         VRow {
+                            // nicx in-app update (Setup installations): download, verify,
+                            // install silently and reopen.
+                            id: setupUpdateRow
+                            readonly property var setup: veyra.updates.setup
+                            visible: Theme.featureUpdates && (setup.available || setup.downloading || setup.installing)
+                            label: setup.installing ? qsTr("正在安装更新，NicxPlayer 将自动重新打开…")
+                                  : setup.downloading ? qsTr("正在下载更新 %1%").arg(setup.progress)
+                                  : qsTr("更新到 %1 · %2").arg(setup.version).arg(setup.sizeText)
+                            hint: qsTr("下载后自动安装并重新打开 NicxPlayer")
+                            VButton {
+                                objectName: "setup-update"
+                                visible: !setupUpdateRow.setup.installing
+                                text: setupUpdateRow.setup.downloading ? qsTr("取消更新") : qsTr("立即更新")
+                                onClicked: {
+                                    if (setupUpdateRow.setup.downloading) setupUpdateRow.setup.cancel()
+                                    else setupUpdateRow.setup.start()
+                                }
+                            }
+                        }
+                        VRow {
                             visible: root.portableUpdate.available || root.portableUpdate.downloading || root.portableUpdate.scheduled
                             label: root.portableUpdate.scheduled ? qsTr("更新已就绪，将在退出后安装")
                                   : root.portableUpdate.downloading ? qsTr("正在下载更新 %1%").arg(root.portableUpdate.progress)

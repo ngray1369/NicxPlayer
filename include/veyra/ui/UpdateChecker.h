@@ -6,6 +6,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include "veyra/ui/PortableUpdate.h"
+#include "veyra/ui/SetupUpdate.h"
 
 namespace veyra::ui {
 // UI-only, bounded asynchronous metadata request; never touches the engine.
@@ -15,6 +16,8 @@ class UpdateChecker final : public QObject {
     Q_PROPERTY(QString latestVersion READ latestVersion NOTIFY releaseChanged)
     Q_PROPERTY(QUrl releaseUrl READ releaseUrl NOTIFY releaseChanged)
     Q_PROPERTY(veyra::ui::PortableUpdate* portable READ portableUpdate CONSTANT)
+    // nicx: installs a newer release's Setup from inside the app (Setup installations).
+    Q_PROPERTY(veyra::ui::SetupUpdate* setup READ setupUpdate CONSTANT)
     // nicx: true when this build has an update source (CMake NICX_UPDATE_REPO).
     Q_PROPERTY(bool available READ available CONSTANT)
 public:
@@ -26,6 +29,7 @@ public:
     QString latestVersion() const { return latestVersion_; }
     QUrl releaseUrl() const { return releaseUrl_; }
     PortableUpdate* portableUpdate() { return &portable_; }
+    SetupUpdate* setupUpdate() { return &setup_; }
     bool available() const;
     void setDownloadRoute(veyra::portable::DownloadRoute route);
     Q_INVOKABLE void startAutomaticCheck();
@@ -53,5 +57,6 @@ private:
     bool usingMirror_ = false;
     veyra::portable::DownloadRoute route_ = veyra::portable::DownloadRoute::GitHub;
     PortableUpdate portable_;
+    SetupUpdate setup_;
 };
 }

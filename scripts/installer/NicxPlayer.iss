@@ -65,6 +65,9 @@ Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "{cm:InstallingWebView2}"; Flags: waituntilterminated; Check: NeedsWebView2; AfterInstall: CheckWebView2
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+; In-app update: NicxPlayer runs this Setup with /VERYSILENT /RELAUNCH=1 and closes;
+; reopen it when the files are in place.
+Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Flags: nowait; Check: RelaunchAfterUpdate
 
 [Code]
 const
@@ -82,6 +85,11 @@ end;
 function NeedsWebView2: Boolean;
 begin
   Result := (WebView2Version(HKLM32) = '') and (WebView2Version(HKCU) = '');
+end;
+
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
 end;
 
 procedure CheckWebView2;

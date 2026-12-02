@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(veyra VERSION 2.2.2 LANGUAGES C CXX)
+project(veyra VERSION 2.2.4 LANGUAGES C CXX)
 
 # The Windows runtime needs the resource compiler; Linux does not have one.
 if(WIN32)
@@ -1453,7 +1453,8 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   target_compile_definitions(veyra_update_worker PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
   target_link_libraries(veyra_update_worker PRIVATE veyra_portable_manifest ole32 uuid)
   add_library(veyra_update_checker STATIC src/ui/UpdateChecker.cpp include/veyra/ui/UpdateChecker.h
-    src/ui/PortableUpdate.cpp include/veyra/ui/PortableUpdate.h)
+    src/ui/PortableUpdate.cpp include/veyra/ui/PortableUpdate.h
+    src/ui/SetupUpdate.cpp include/veyra/ui/SetupUpdate.h)
   set_target_properties(veyra_update_checker PROPERTIES AUTOMOC ON)
   target_compile_features(veyra_update_checker PUBLIC cxx_std_20)
   target_compile_options(veyra_update_checker PRIVATE /utf-8)

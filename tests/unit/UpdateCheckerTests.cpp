@@ -1,6 +1,7 @@
 #include "veyra/ui/UpdateChecker.h"
 #include <QCoreApplication>
 #include <QJsonDocument>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QSignalSpy>
 #include <QTcpServer>
@@ -129,6 +130,36 @@ private slots:
         checker.startAutomaticCheck(); checker.check(true);
         QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 3000);
         QTest::qWait(2700); QCOMPARE(server.requests, 1);
+    }
+    // nicx: choosing the Setup to install in-app from a release's asset list.
+    void setupAsset() {
+        const QString repo = veyra::portable::updateRepository();
+        const QString name = QStringLiteral("NicxPlayer-2.2.3-win64-setup.exe");
+        const QString hex(64, u'a');
+        auto asset = [&](QString assetName, QString url, QString digest, qint64 size) {
+            return QJsonObject{{"name", assetName}, {"browser_download_url", url}, {"digest", digest}, {"size", size}};
+        };
+        auto release = [](QJsonArray assets) { return QJsonObject{{"assets", assets}}; };
+        const QString good = "https://github.com/" + repo + "/releases/download/v2.2.3/" + name;
+        const auto picked = veyra::ui::pickSetupAsset(
+            release({asset("other.zip", good, "sha256:" + hex, 5), asset(name, good, "sha256:" + hex, 1234)}),
+            "2.2.3", repo);
+        QVERIFY(picked.has_value());
+        QCOMPARE(picked->size, qint64(1234));
+        QCOMPARE(picked->sha256, QByteArray::fromHex(hex.toLatin1()));
+        QCOMPARE(picked->url, QUrl(good));
+        // No digest, a bad digest, wrong size, wrong host/repo/version/query: nothing to install.
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "", 1234)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "sha256:xyz", 1234)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "md5:" + hex, 1234)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "sha256:" + hex, 0)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, "https://example.com/" + name, "sha256:" + hex, 1)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, "https://github.com/other/repo/releases/download/v2.2.3/" + name, "sha256:" + hex, 1)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, "http://github.com/" + repo + "/releases/download/v2.2.3/" + name, "sha256:" + hex, 1)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good + "?x=1", "sha256:" + hex, 1)}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "sha256:" + hex, 1)}), "2.2.4", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({}), "2.2.3", repo));
+        QVERIFY(!veyra::ui::pickSetupAsset(release({asset(name, good, "sha256:" + hex, 1)}), "2.2.3", QString()));
     }
     void destructionInFlight() {
         Server server; server.hang = true;

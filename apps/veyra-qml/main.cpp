@@ -1212,6 +1212,13 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
             else window->close();
         });
     }
+    // nicx in-app update: the downloaded Setup is running; close so it can replace
+    // the files (it reopens NicxPlayer when done).
+    QObject::connect(qobject_cast<ui::UpdateChecker*>(bridge.updates())->setupUpdate(),
+                     &ui::SetupUpdate::installLaunched, window, [window] {
+        veyra::log::info("update", "closing for the in-app update");
+        window->close();
+    });
 #ifdef VEYRA_PORTABLE_UPDATE_TEST
     if (!updateProbe && qEnvironmentVariableIsSet("VEYRA_PORTABLE_UPDATE_SMOKE")) {
         QObject::connect(updater, &ui::PortableUpdate::changed, window, [window, updater, attempted = false]() mutable {
